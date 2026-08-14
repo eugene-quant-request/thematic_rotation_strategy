@@ -6,6 +6,7 @@
 ```
 theme_rotation_report/
 ├─ Theme_Rotation_Deck_2026-08-14.html      # ★ 발표용 덱 32장 (완성본, 인쇄 시 1장=1페이지)
+├─ 발표스크립트_60분.md                     # ★ 위 덱의 축어 스크립트 (본편 55분 + Q&A)
 ├─ PPT_기획_목차_및_프롬프트.md             # 위 덱의 목차 설계 + 생성 프롬프트 5종
 ├─ Thematic_Rotation_InDepth_Report.md      # 전략 In-depth 리서치 (10장) — 이론·프레임워크
 ├─ Thematic_Rotation_TOC_2026-06-28.html    # 위 리서치의 목차 슬라이드
