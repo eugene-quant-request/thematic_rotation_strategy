@@ -1,0 +1,71 @@
+# =====================================================================
+# source_column_mapping.yaml
+# ---------------------------------------------------------------------
+# 각 소스(raw 파일)의 컬럼명이 서로 다르므로, 표준 필드(theme_name,
+# stock_code, stock_name, ...)에 매핑될 "후보 컬럼명 리스트"를 정의한다.
+#
+# 동작 규칙:
+#   - normalize 단계에서 각 표준 필드의 후보 리스트를 위에서부터 검사하여
+#     raw 파일에 존재하는 첫 컬럼을 채택한다. (대소문자/공백 무시)
+#   - 필수 컬럼(theme_name, stock_name)이 없으면 validation warning을 남긴다.
+#   - 매칭되지 않은 표준 필드는 빈 값으로 두고 note에 기록한다.
+#
+# 참고: 현재 보유 중인 실제 파일들의 컬럼은 아래와 같다.
+#   alpha  (xlsx, utf-8) : keyword, short_code, stock_name,  Description
+#   finup  (xlsx, utf-8) : keyword, short_code, stock_name,  Description
+#   naver  (csv,  utf-8) : keyword, short_code, stock_name,  Description
+#   etf    (csv,  cp949) : keyword, short_code, stock_name2, Description
+#   total  (xlsx)        : keyword, short_code, stock_name,  Description, ALP, NAVER, FINUP, ETF
+# 따라서 keyword / short_code / stock_name(2) / Description 후보를 반드시 포함한다.
+# =====================================================================
+
+# 모든 소스에 공통으로 추가 적용되는 후보(소스별 정의에 합쳐짐)
+_common: &common
+  theme_name:   ["keyword", "theme", "테마", "테마명", "theme_name"]
+  stock_code:   ["short_code", "code", "종목코드", "stock_code", "ticker"]
+  stock_name:   ["stock_name", "stock_name2", "name", "종목명"]
+  description:  ["Description", "설명", "편입사유", "inclusion_reason", "비고"]
+  rank:         ["rank", "순위", "source_rank"]
+  weight:       ["weight", "비중", "source_weight"]
+  url:          ["url", "링크", "link"]
+
+finup:
+  theme_name:   ["keyword", "theme", "테마", "테마명", "theme_name"]
+  stock_code:   ["short_code", "code", "종목코드", "stock_code"]
+  stock_name:   ["stock_name", "name", "종목명"]
+  description:  ["Description", "설명", "편입사유"]
+  rank:         ["rank", "순위"]
+  weight:       ["weight", "비중"]
+
+alpha:
+  theme_name:   ["keyword", "theme", "테마명", "테마"]
+  stock_code:   ["short_code", "ticker", "종목코드", "code"]
+  stock_name:   ["stock_name", "종목명", "name"]
+  description:  ["Description", "설명", "편입사유"]
+  rank:         ["rank", "순위"]
+  weight:       ["weight", "비중"]
+
+fnguide:
+  theme_name:   ["keyword", "theme_name", "테마명", "업종테마"]
+  stock_code:   ["short_code", "stock_code", "종목코드"]
+  stock_name:   ["stock_name", "종목명"]
+  description:  ["Description", "설명", "편입사유"]
+  rank:         ["rank", "순위"]
+  weight:       ["weight", "비중"]
+
+naver:
+  theme_name:   ["keyword", "theme", "테마", "테마명"]
+  stock_code:   ["short_code", "code", "종목코드"]
+  stock_name:   ["stock_name", "name", "종목명"]
+  description:  ["Description", "설명", "편입사유"]
+  rank:         ["rank", "순위"]
+  weight:       ["weight", "비중"]
+
+etf:
+  # ETF는 keyword(=ETF명/테마), Description(=ETF 풀네임)을 보유. 구성종목명은 stock_name2.
+  theme_name:   ["keyword", "etf_name", "ETF명", "theme_name"]
+  stock_code:   ["short_code", "holding_code", "구성종목코드", "stock_code"]
+  stock_name:   ["stock_name2", "holding_name", "구성종목명", "stock_name"]
+  description:  ["Description", "설명", "편입사유"]
+  rank:         ["rank", "순위"]
+  weight:       ["weight", "비중", "holding_weight"]

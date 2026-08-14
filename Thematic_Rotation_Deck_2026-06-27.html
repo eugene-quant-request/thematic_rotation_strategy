@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>테마 로테이션 전략 In-depth — 슬라이드 덱</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  :root{
+    --navy:#13243d; --navy2:#1d3454; --slate:#42566e; --muted:#6b7d93;
+    --ink:#16202e; --line:#e2e7ee; --bg:#0d1626;
+    --teal:#0f7b86; --teal2:#14a0ac; --gold:#c69a43; --gold-soft:#f3ead2;
+    --soft:#f5f7fa; --soft2:#eef2f7; --pos:#177a55; --neg:#b23a3a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%; background:var(--bg); font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); overflow:hidden;}
+  #stage{position:fixed; inset:0; display:flex; align-items:center; justify-content:center;}
+  #scaler{width:1280px; height:720px; position:relative; transform-origin:center center;}
+  .slide{position:absolute; inset:0; background:#fff; display:none; flex-direction:column;
+         padding:46px 56px 40px; box-shadow:0 24px 70px rgba(0,0,0,.45);}
+  .slide.active{display:flex;}
+
+  /* header */
+  .shead{display:flex; align-items:baseline; justify-content:space-between; border-bottom:2px solid var(--navy); padding-bottom:10px; margin-bottom:18px;}
+  .stag{font-size:13px; font-weight:700; letter-spacing:.14em; color:var(--teal); text-transform:uppercase;}
+  .snum{font-size:12px; color:var(--muted); letter-spacing:.1em;}
+  .stitle{font-size:27px; font-weight:800; color:var(--navy); line-height:1.2; margin-top:2px;}
+  .ssub{font-size:14px; color:var(--slate); margin-top:5px; font-weight:500;}
+
+  .body{flex:1; display:flex; flex-direction:column; gap:13px; min-height:0;}
+  p{font-size:15px; line-height:1.55; color:var(--ink);}
+  .lead{font-size:16px; line-height:1.5; color:var(--navy2); font-weight:600;}
+  ul{margin-left:2px; list-style:none; display:flex; flex-direction:column; gap:8px;}
+  li{font-size:14.5px; line-height:1.45; padding-left:20px; position:relative; color:var(--ink);}
+  li::before{content:""; position:absolute; left:2px; top:8px; width:8px; height:8px; background:var(--teal); border-radius:2px; transform:rotate(45deg);}
+  li b, p b{color:var(--navy);}
+  .small{font-size:13px;} .small li{font-size:13px;}
+
+  table{width:100%; border-collapse:collapse; font-size:12.8px;}
+  th,td{border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; line-height:1.34;}
+  thead th{background:var(--navy); color:#fff; font-weight:700; border-color:var(--navy2);}
+  tbody tr:nth-child(even){background:var(--soft);}
+  td.c,th.c{text-align:center;} .tealc{color:var(--teal); font-weight:700;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px; flex:1; min-height:0;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+  .card{background:var(--soft); border:1px solid var(--line); border-left:4px solid var(--teal); border-radius:8px; padding:14px 16px;}
+  .card h4{font-size:14px; color:var(--navy); margin-bottom:7px; letter-spacing:.01em;}
+  .card.gold{border-left-color:var(--gold);}
+  .card.navy{border-left-color:var(--navy);}
+  .cnum{font-size:11px; font-weight:800; color:var(--teal); letter-spacing:.1em;}
+
+  .formula{background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:12px 16px; text-align:center; font-size:15px;}
+  .note{background:var(--gold-soft); border-radius:7px; padding:10px 14px; font-size:13px; color:#5e4d22; line-height:1.45;}
+  .note b{color:#7a6326;}
+  .takeaway{margin-top:auto; background:var(--navy); color:#fff; border-radius:8px; padding:12px 18px; font-size:14px; line-height:1.45; display:flex; gap:12px; align-items:flex-start;}
+  .takeaway .k{color:var(--gold); font-weight:800; letter-spacing:.08em; white-space:nowrap;}
+  .takeaway b{color:#fff;}
+
+  .footer{position:absolute; bottom:14px; left:56px; right:56px; display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--muted); letter-spacing:.04em; border-top:1px solid var(--line); padding-top:7px;}
+
+  /* cover */
+  .cover{background:linear-gradient(135deg,#0e1d33 0%,#16294a 55%,#1d3a5f 100%); color:#fff; justify-content:center; padding:70px 72px;}
+  .cover .kick{font-size:14px; letter-spacing:.28em; color:var(--gold); font-weight:700; text-transform:uppercase;}
+  .cover h1{font-size:46px; font-weight:800; line-height:1.16; margin:20px 0 14px;}
+  .cover h2{font-size:21px; font-weight:500; color:#bcd0e6; line-height:1.4;}
+  .cover .rule{width:96px; height:4px; background:var(--gold); margin:28px 0;}
+  .cover .meta{display:flex; gap:40px; margin-top:8px;}
+  .cover .meta div{font-size:13.5px; color:#9fb6cf;} .cover .meta b{display:block; color:#fff; font-size:15px; margin-top:4px; font-weight:600;}
+  .cover .disc{position:absolute; bottom:42px; left:72px; right:72px; font-size:11px; color:#7f97b4; border-top:1px solid #2c466a; padding-top:12px;}
+
+  /* agenda */
+  .agenda{display:grid; grid-template-columns:1fr 1fr; gap:12px 30px; flex:1; align-content:center;}
+  .ag{display:flex; gap:14px; align-items:center; padding:11px 14px; border-radius:8px; background:var(--soft); border:1px solid var(--line);}
+  .ag .n{font-size:18px; font-weight:800; color:#fff; background:var(--navy); width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .ag .t{font-size:14.5px; font-weight:600; color:var(--navy);}
+  .ag .d{font-size:12px; color:var(--muted);}
+
+  .pill{display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:20px; letter-spacing:.04em;}
+  .pill.p{background:#e2efe9; color:var(--pos);} .pill.a{background:#fbeaea; color:var(--neg);}
+  .pill.t{background:#e3f0f1; color:var(--teal);}
+
+  /* nav */
+  #bar{position:fixed; top:0; left:0; height:4px; background:var(--teal2); z-index:30; transition:width .25s;}
+  #ctrl{position:fixed; bottom:16px; right:18px; z-index:30; display:flex; gap:8px; align-items:center;
+        background:rgba(15,28,48,.82); padding:7px 12px; border-radius:30px; color:#cdd9e8; font-size:12px;}
+  #ctrl button{background:none; border:none; color:#cdd9e8; font-size:17px; cursor:pointer; padding:2px 6px; border-radius:6px;}
+  #ctrl button:hover{background:rgba(255,255,255,.12);}
+  #ctrl #cnt{min-width:46px; text-align:center; letter-spacing:.06em;}
+  .hint{position:fixed; bottom:18px; left:18px; z-index:30; font-size:11px; color:#6f86a1;}
+  @media print{ #ctrl,#bar,.hint{display:none;} }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage"><div id="scaler"></div></div>
+
+<div id="ctrl">
+  <button id="prev">‹</button><span id="cnt">1 / 22</span><button id="next">›</button>
+</div>
+<div class="hint">← → 또는 클릭으로 이동 · F: 전체화면</div>
+
+<!-- ============ SLIDES SOURCE ============ -->
+<div id="src" style="display:none">
+
+<!-- 1 COVER -->
+<section class="slide cover">
+  <div class="kick">Buy-side In-depth Research · 의사결정용</div>
+  <h1>테마 로테이션(Thematic Rotation) 전략</h1>
+  <h2>Passive Core 체계화와 Active Overlay를 잇는 운용 스펙트럼<br>— 업종 틸팅에서 테마 틸팅으로 —</h2>
+  <div class="rule"></div>
+  <div class="meta">
+    <div>대상<b>연기금 CIO · 운용역 · 자산배분위원회</b></div>
+    <div>관점<b>Buy-side Due Diligence (한·미 주식)</b></div>
+    <div>작성일<b>2026-06-27</b></div>
+  </div>
+  <div class="disc">전통적 GICS 업종분류만으로는 AI·데이터센터·로봇·조선/방산 등 멀티섹터 성장 테마를 포착할 수 없다. 본 자료는 업종 틸팅 프레임워크를 테마 틸팅으로 확장하고 이를 Passive·Active 양축에서 일관되게 구현하는 방법을 다룬다.</div>
+</section>
+
+<!-- 2 AGENDA -->
+<section class="slide" data-tag="Agenda" data-title="목차 — 10개 챕터 구성">
+  <div class="agenda body">
+    <div class="ag"><div class="n">1</div><div><div class="t">Executive Summary</div><div class="d">핵심 결론 두괄식</div></div></div>
+    <div class="ag"><div class="n">2</div><div><div class="t">Why Now</div><div class="d">GICS 한계·시장구조 변화</div></div></div>
+    <div class="ag"><div class="n">3</div><div><div class="t">이론적 토대</div><div class="d">Barra·BlackRock·능동운용 기본법칙</div></div></div>
+    <div class="ag"><div class="n">4</div><div><div class="t">테마 정의 인프라</div><div class="d">글로벌 벤치마킹·자체 4단계 파이프라인</div></div></div>
+    <div class="ag"><div class="n">5</div><div><div class="t">Passive 축</div><div class="d">룰베이스 틸팅·TE 예산 최적화</div></div></div>
+    <div class="ag"><div class="n">6</div><div><div class="t">Active 축</div><div class="d">스코어링·타이밍·동적비중</div></div></div>
+    <div class="ag"><div class="n">7</div><div><div class="t">통합 스펙트럼</div><div class="d">Core–Satellite 연속선·거버넌스</div></div></div>
+    <div class="ag"><div class="n">8</div><div><div class="t">백테스트 & 검증</div><div class="d">편향제거·성과지표·강건성</div></div></div>
+    <div class="ag"><div class="n">9</div><div><div class="t">리스크 & 한계</div><div class="d">크라우딩·모델·캐파시티</div></div></div>
+    <div class="ag"><div class="n">10</div><div><div class="t">운용 제언 & 로드맵</div><div class="d">Pilot → Scale-up · KPI</div></div></div>
+  </div>
+</section>
+
+<!-- 3 EXEC SUMMARY -->
+<section class="slide" data-tag="1 · Executive Summary" data-title="핵심 결론 — 두괄식 요지">
+  <div class="body">
+    <div class="grid2" style="flex:none">
+      <div class="card navy"><span class="cnum">결론 01</span><h4>업종 틸팅의 자연스러운 확장</h4><p class="small">테마 틸팅은 동일한 수리적 골격 위에서 구현된다. 마스터 방정식의 업종 집합 <i>s</i>를 테마 <i>θ</i>로 치환하면 그대로 성립 — <b>새 패러다임이 아니라 분류 차원의 교체 + 데이터 인프라 확장</b>이다.</p></div>
+      <div class="card"><span class="cnum">결론 02</span><h4>Passive = "통제된 알파"</h4><p class="small">Core 대비 테마 비중을 룰베이스로 틸팅하되 <b>TE·회전율·집중도를 사전 제약</b>으로 묶는다. 핵심 변수 λ는 TE 예산에서 역산된다.</p></div>
+      <div class="card"><span class="cnum">결론 03</span><h4>Active = "타이밍과 동적 비중"</h4><p class="small">모멘텀·실적·밸류·flow·NLP 시그널을 결합한 <b>테마 매력도 스코어</b>로 진입/청산, 신호 강도를 λ에 매핑. 수명주기 진단이 청산 규율의 핵심.</p></div>
+      <div class="card gold"><span class="cnum">결론 04</span><h4>둘은 대립이 아닌 연속선</h4><p class="small">100% 룰베이스 Core ~ 완전 액티브 Satellite의 <b>Core–Satellite 스펙트럼</b>. 연기금엔 이중 거버넌스(저TE Core + 액티브 Satellite) 권고.</p></div>
+    </div>
+    <div class="takeaway"><span class="k">요지</span><span>테마 로테이션의 경쟁우위는 "남보다 좋은 테마를 고르는 것"이 아니라 — <b>테마를 재현 가능하게 정의하고, 리스크 예산 안에서 규율 있게 틸팅하며, 수명주기에 따라 규칙적으로 청산하는 운용 체계</b>에 있다. (결론 05: 실행의 전제는 재현 가능한 테마 정의 인프라)</span></div>
+  </div>
+</section>
+
+<!-- 4 WHY NOW - GICS -->
+<section class="slide" data-tag="2 · Why Now" data-title="GICS 업종분류의 구조적 한계" data-sub="단일 테마가 4개+ 섹터에 분산 → 업종 틸팅은 타깃팅 오차를 낳는다">
+  <div class="body">
+    <div class="grid2" style="flex:none; gap:20px">
+      <div>
+        <p class="small" style="margin-bottom:8px"><b>AI·데이터센터 밸류체인</b> — 동일 내러티브가 GICS상 흩어진다</p>
+        <table class="small">
+          <thead><tr><th>밸류체인 구성</th><th>대표 기업군</th><th>GICS 섹터</th></tr></thead>
+          <tbody>
+            <tr><td>AI 반도체·GPU</td><td>엔비디아·SK하이닉스(HBM)</td><td class="tealc">IT</td></tr>
+            <tr><td>전력기기·변압기</td><td>중전기 업체</td><td class="tealc">산업재</td></tr>
+            <tr><td>데이터센터 전력</td><td>발전·유틸리티</td><td class="tealc">유틸리티</td></tr>
+            <tr><td>냉각·인프라 건설</td><td>건설·냉각 솔루션</td><td class="tealc">산업재/소재</td></tr>
+            <tr><td>클라우드·SW</td><td>하이퍼스케일러</td><td class="tealc">커뮤니케이션/IT</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <p class="small" style="margin-bottom:8px"><b>한국시장 사례</b> — 멀티섹터 테마가 KRX 업종에 갇힌다</p>
+        <table class="small">
+          <thead><tr><th>테마</th><th>구성</th><th>업종 귀속</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="2">조선·방산</td><td>조선·기자재</td><td>운송장비·부품</td></tr>
+            <tr><td>유도무기·항공·레이더</td><td>기계·전기전자 혼재</td></tr>
+            <tr><td rowspan="2">로봇</td><td>감속기·구동부품</td><td>기계</td></tr>
+            <tr><td>비전·제어 SW</td><td>IT</td></tr>
+            <tr><td>전력기기</td><td>변압기·HVDC·케이블</td><td>전기전자/기계 분산</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="note"><b>해석:</b> 업종 틸팅으로 "AI에 베팅"하려면 IT를 오버웨이트해야 하나, 이는 AI 무관 IT를 끌어안고 핵심 수혜주(전력기기·유틸리티)는 놓친다. 이는 정성적 불편이 아니라 <b>"의도한 노출(intended)"과 "실현된 노출(realized)" 사이의 체계적 측정 오차</b>로 운용 성과에 직결된다.</div>
+  </div>
+</section>
+
+<!-- 5 WHY NOW - 시장구조 -->
+<section class="slide" data-tag="2 · Why Now" data-title="시장구조 변화와 전략적 위치">
+  <div class="body">
+    <div class="grid3" style="flex:none">
+      <div class="card"><h4>① 테마형 상품의 제도화</h4><p class="small">iShares·Global X·ARK의 테마 ETF 라인업 확장 + MSCI·Bloomberg·S&P DJI·FTSE의 <b>룰베이스 테마 인덱스</b> 출시. 테마는 "유행어"에서 <b>투자 가능한 분류 차원</b>으로 제도화. <span style="color:var(--muted)">(자금유입 규모는 시점별 검증 필요)</span></p></div>
+      <div class="card"><h4>② 패시브화 → 알파 압력</h4><p class="small">시장 패시브 비중 상승으로 전통적 종목선택 알파가 압축. 운용사는 <b>Core는 저비용 패시브, Satellite는 테마·팩터로 차별화</b>하는 바벨 전략으로 이동. 테마는 Satellite 알파의 핵심 후보.</p></div>
+      <div class="card"><h4>③ 내러티브–자금 동조화</h4><p class="small">테마는 매크로·정책(전력화·리쇼어링·국방예산)·기술 변곡과 결합해 자금 쏠림을 만들고, 그 쏠림이 <b>모멘텀→과열→되돌림 사이클</b>을 형성. 즉 테마는 순환매의 자연 단위.</p></div>
+    </div>
+    <div class="card navy" style="flex:none; border-left-color:var(--gold)">
+      <h4>자산배분에서의 위치 — 중간 계층(Meso-Allocation)</h4>
+      <p class="small">상위 <b>자산군 배분</b>(주식/채권/대체)과 하위 <b>종목선택</b> 사이에서 "어떤 성장 내러티브에 자본을 배분할 것인가"를 다룬다. 과거 <b>업종 배분</b>이 차지하던 이 자리를, 멀티섹터 현실을 반영해 <b>테마 배분으로 고도화</b>하는 것이 본 보고서의 제안이다.</p>
+    </div>
+    <div class="takeaway"><span class="k">Why Now</span><span>분류체계의 한계(공급), 상품·인덱스의 제도화(인프라), 패시브화의 알파 압력(수요)이 동시에 성숙 — <b>테마 배분을 운용 체계로 내재화할 시점</b>이다.</span></div>
+  </div>
+</section>
+
+<!-- 6 이론 1 - Core+Satellite + 마스터식 -->
+<section class="slide" data-tag="3 · 이론적 토대" data-title="Core(β) + Satellite(α)와 마스터 방정식" data-sub="BlackRock류 Integrated Core 비중조정식 — 전략 전체의 골격">
+  <div class="body">
+    <div class="formula" data-tex="R_p=\underbrace{w_{\text{core}}\,R_{\beta}}_{\text{Core: 인덱스 추종}}+\underbrace{w_{\text{sat}}\,R_{\alpha}}_{\text{Satellite: 틸팅·액티브}}"></div>
+    <div class="grid2" style="flex:none; gap:20px; align-items:center">
+      <div class="formula" style="border-left:4px solid var(--gold)" data-tex="\boxed{\,w_s^{\text{new}}=w_s^{\text{index}}+\lambda\cdot E[R_s]\,}"></div>
+      <div class="formula" data-tex="\Rightarrow\quad w_\theta^{\text{new}}=w_\theta^{\text{bench}}+\lambda\cdot \text{Score}_\theta"></div>
+    </div>
+    <table class="small" style="flex:none">
+      <thead><tr><th>기호</th><th>정의</th><th>운용상 의미</th></tr></thead>
+      <tbody>
+        <tr><td><i>w<sup>index</sup></i></td><td>벤치마크 내 업종/테마 비중</td><td>틸팅의 기준점 (β)</td></tr>
+        <tr><td><i>E[R<sub>s</sub>]</i> / Score<sub>θ</sub></td><td>기대 초과수익 / 테마 매력도</td><td>틸팅 방향·크기 (α 신호)</td></tr>
+        <tr><td class="tealc"><i>λ</i></td><td>틸트 강도 파라미터</td><td class="tealc">λ=0 순수 패시브 → 클수록 액티브·TE 동반 증가. <b>TE 예산에서 결정</b></td></tr>
+      </tbody>
+    </table>
+    <div class="takeaway"><span class="k">마스터식</span><span>업종 <i>s</i> → 테마 <i>θ</i> 치환만으로 테마 틸팅식이 된다. <b>Passive는 λ를 고정·소폭, Active는 λ를 시그널 강도에 따라 동적</b>으로 운용 — 동일 방정식, 다른 λ 운용방식.</span></div>
+  </div>
+</section>
+
+<!-- 7 이론 2 - Barra -->
+<section class="slide" data-tag="3 · 이론적 토대" data-title="MSCI Barra Factor Model과 테마 노출 합성" data-sub="포트폴리오 리스크를 팩터 노출로 귀속 — 단, AI·데이터센터는 표준 팩터에 없다">
+  <div class="body">
+    <div class="grid2" style="flex:none; gap:20px">
+      <div>
+        <div class="formula" data-tex="R_{it}=\sum_k \beta_{ik}F_{kt}+\varepsilon_{it}"></div>
+        <ul class="small" style="margin-top:12px">
+          <li><b>Style</b>: Value·Momentum·Size·Volatility·Liquidity</li>
+          <li><b>Industry</b>: GICS 기준 업종 노출</li>
+          <li><b>Country/Region</b>: 국가 단위 리스크</li>
+        </ul>
+      </div>
+      <div class="card navy">
+        <h4>핵심 시사점</h4>
+        <p class="small">Barra는 리스크를 팩터 노출의 분산·공분산으로 <b>귀속(attribution)</b>할 수 있게 한다. 업종 팩터는 명시적 차원이므로 업종 틸팅 리스크는 직접 측정된다. <b style="color:var(--neg)">그러나 "AI·데이터센터"는 표준 Barra 팩터에 없다.</b> → 테마를 <b>커스텀 팩터/바스켓 노출 합성</b>으로 모델에 주입해야 한다 (4장이 리스크 관리와 직결되는 이유).</p>
+      </div>
+    </div>
+    <div class="formula" style="border-left:4px solid var(--teal)" data-tex="\beta_{p\theta}=\sum_i w_i\cdot m_{i\theta}\qquad(m_{i\theta}\in[0,1]:\ \text{종목}\,i\,\text{의 테마 소속도})"></div>
+    <div class="note"><b>해석:</b> 포트폴리오의 테마 θ 노출 = 보유 종목들의 테마 소속도 가중합. 이 한 줄이 "테마"를 측정·최적화·리스크 통제 가능한 운용 변수로 만든다. <i>m<sub>iθ</sub></i>는 4장 파이프라인의 exposure_level(Core/Related/Peripheral)에서 산출된다.</div>
+  </div>
+</section>
+
+<!-- 8 이론 3 - 능동운용 기본법칙 (보강) -->
+<section class="slide" data-tag="3 · 이론적 토대 · 보강" data-title="능동운용의 기본법칙 — 왜 'breadth'가 핵심인가" data-sub="Grinold(1989) · Clarke–de Silva–Thorley(2002): 테마 전략의 IR을 지배하는 식">
+  <div class="body">
+    <div class="grid2" style="flex:none; gap:20px; align-items:center">
+      <div class="formula" data-tex="\text{IR}=\text{IC}\cdot\sqrt{\text{BR}}"></div>
+      <div class="formula" style="border-left:4px solid var(--gold)" data-tex="\text{IR}=\text{TC}\cdot\text{IC}\cdot\sqrt{\text{BR}}"></div>
+    </div>
+    <table class="small" style="flex:none">
+      <thead><tr><th>항</th><th>의미</th><th>테마 전략에의 함의</th></tr></thead>
+      <tbody>
+        <tr><td><b>IC</b> (Information Coeff.)</td><td>예측-실현 수익 상관 = 스킬</td><td>시그널(스코어)의 예측력. 단일 테마 적중보다 일관성</td></tr>
+        <tr><td><b>BR</b> (Breadth)</td><td>연간 독립적 베팅 수</td><td class="tealc"><b>상관 낮은 테마가 많을수록 IR↑.</b> 60~80개 테마의 가치 = 독립 베팅 수 확보</td></tr>
+        <tr><td><b>TC</b> (Transfer Coeff.)</td><td>제약이 스킬을 비중에 전이하는 효율 (0~1)</td><td>TE·회전율·cap 제약이 강할수록 TC↓. 실무 통상 <b>0.3~0.8</b></td></tr>
+      </tbody>
+    </table>
+    <div class="grid2" style="flex:none; gap:16px">
+      <div class="note"><b>breadth 연결:</b> 4장의 분류 품질(분리도·HHI)과 6장의 breadth 시그널은 곧 <b>BR을 키우고 가짜 베팅을 제거</b>하는 작업이다. 소수 대장주에 쏠린 테마(낮은 breadth)는 IR을 구조적으로 갉아먹는다.</div>
+      <div class="note"><b>TC 연결:</b> 5장의 제약 최적화는 TC를 낮추는 비용을 동반한다 → 가드레일은 <b>"공짜가 아니다"</b>. 제약을 걸되 TC 손실을 모니터링하는 것이 buy-side 실사 포인트.</div>
+    </div>
+    <div class="takeaway"><span class="k">통합</span><span>테마 로테이션 IR ≈ <b>시그널 스킬(IC) × 독립 테마 수(√BR) × 제약 효율(TC)</b>. 세 레버를 동시에 관리해야 하며, 어느 하나의 과신은 IR을 무너뜨린다.</span></div>
+  </div>
+</section>
+
+<!-- 9 이론 4 - 비교표 -->
+<section class="slide" data-tag="3 · 이론적 토대" data-title="업종 틸팅 vs 테마 틸팅 — 보완재 관계">
+  <div class="body">
+    <table style="flex:none">
+      <thead><tr><th>항목</th><th>업종 틸팅 (Sector)</th><th>테마 틸팅 (Theme)</th></tr></thead>
+      <tbody>
+        <tr><td>분류 기준</td><td>표준 산업분류(GICS), 배타적 단일 귀속</td><td class="tealc">성장 내러티브·밸류체인, <b>다중 소속 허용</b></td></tr>
+        <tr><td>포착 대상</td><td>성숙 산업의 상대 사이클</td><td>멀티섹터 성장 변곡 (AI·로봇·방산)</td></tr>
+        <tr><td>데이터</td><td>가격·재무·업종지수 (정형)</td><td>+ 뉴스/공시 텍스트·ETF flow·검색트렌드 (비정형)</td></tr>
+        <tr><td>분류 안정성</td><td class="tealc">높음 (연 단위 변경 드묾)</td><td>낮음 (신설·소멸 빈번) → 거버넌스 필요</td></tr>
+        <tr><td>리밸런싱</td><td>분기~반기</td><td>월~분기 (수명 짧음)</td></tr>
+        <tr><td>리스크 모델</td><td class="tealc">Barra 기본 팩터로 직접 측정</td><td>커스텀 팩터/바스켓 합성 필요</td></tr>
+        <tr><td>장점</td><td>표준화·재현성·낮은 회전율</td><td class="tealc">성장 노출 정밀 타깃팅·높은 알파 잠재력</td></tr>
+        <tr><td>단점</td><td>멀티섹터 테마 포착 실패</td><td>정의 모호성·크라우딩·과열·모델 리스크</td></tr>
+      </tbody>
+    </table>
+    <div class="takeaway"><span class="k">실무 권고</span><span>테마 틸팅은 업종 틸팅의 <b>상위호환이 아니라 보완재</b>. 회전율·재현성은 업종이 우위 → <b>업종 틸팅을 베이스라인으로 두고 멀티섹터 테마만 별도 차원으로 오버레이</b>하는 하이브리드가 합리적.</span></div>
+  </div>
+</section>
+
+<!-- 10 테마정의 1 - 글로벌 벤치마킹 -->
+<section class="slide" data-tag="4 · 테마 정의 인프라" data-title="글로벌 테마 인덱스 체계 벤치마킹" data-sub="공통 패턴: NLP로 후보 발굴 → 매출 노출로 relevance 점수화 → 룰베이스 정기 갱신">
+  <div class="body">
+    <table class="small" style="flex:none">
+      <thead><tr><th>제공사</th><th>시리즈/특징</th><th>방법론 요점</th></tr></thead>
+      <tbody>
+        <tr><td><b>MSCI</b></td><td>Thematic Indexes</td><td>NLP 관련기업 식별 → 룰베이스 편입 → 정기 갱신. 매출 노출 기반 relevance score</td></tr>
+        <tr><td><b>Bloomberg</b></td><td>Thematic Indices (약 28개)</td><td>AI·Cloud·Cybersecurity·EV·Robotics·Space 등. Modified Mkt-Cap / Equal-Weighted</td></tr>
+        <tr><td><b>S&P DJI</b></td><td>S&P Thematic / Kensho</td><td>Kensho NLP 기반 신산업 분류, 신경망 기업 발굴</td></tr>
+        <tr><td><b>FTSE Russell</b></td><td>Thematic / ICB 확장</td><td>공급망 기반 매핑, 룰베이스</td></tr>
+        <tr><td><b>Morningstar</b></td><td>Thematic</td><td>글로벌 테마 분류 체계</td></tr>
+        <tr><td><b>Syntax</b></td><td>Stratified / FIS</td><td>기능적(functional) 분류 — 사업의 "기능"으로 재분류</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><b>해석:</b> 글로벌 표준의 공통점은 ① NLP로 후보기업을 넓게 찾고 ② <b>매출·사업 노출도로 relevance를 점수화</b>하며 ③ 룰베이스로 정기 갱신. 단, 이들 인덱스는 <b>상품화(라이선스·캐파시티)</b>를 위해 종목수·유동성 제약을 강하게 걸어 <b>순수 노출이 희석</b>된다 — 자체 구축의 정당성이 여기서 나온다.</div>
+  </div>
+</section>
+
+<!-- 11 테마정의 2 - 4단계 파이프라인 -->
+<section class="slide" data-tag="4 · 테마 정의 인프라" data-title="자체 테마 분류 4단계 파이프라인 (Theme Master)" data-sub="5개 소스 통합 → 표준 테마 ID → 신뢰도 정량화 → 최종 60~80 테마">
+  <div class="body">
+    <div class="grid2" style="flex:none; gap:14px">
+      <div class="card"><span class="cnum">STEP 01</span><h4>테마 유니버스 정의</h4><p class="small">글로벌 인덱스(MSCI·Bloomberg·S&P·FTSE) + 국내(FnGuide·Naver·Finup·AlphaSquare) + ETF 보유내역 + 검색트렌드 → 후보 Pool</p></div>
+      <div class="card"><span class="cnum">STEP 02</span><h4>텍스트 추출·토픽 모델</h4><p class="small">뉴스·공시에 LDA/BERTopic 적용 → 토픽-종목 매핑, <b>신규 테마 자동 제안</b>. 임베딩 유사도로 테마명 정규화</p></div>
+      <div class="card"><span class="cnum">STEP 03</span><h4>기업 매핑</h4><p class="small">종목별 주요제품군+매출비중을 테마 키워드 풀과 유사매칭. <b>신뢰도 High/Medium만 채택</b></p></div>
+      <div class="card gold"><span class="cnum">STEP 04</span><h4>GraphDB + LLM 통합</h4><p class="small">종목-테마-상위테마 그래프 통합, LLM으로 사유 정제 → <b>최종 12 macro / 51 sub</b> 구조로 수렴</p></div>
+    </div>
+    <table class="small" style="flex:none">
+      <thead><tr><th>핵심 메타데이터</th><th>의미</th><th>운용상 용도</th></tr></thead>
+      <tbody>
+        <tr><td><code>source_count</code></td><td>몇 개 소스가 매핑을 지지하는가</td><td class="tealc"><b>앙상블 신뢰도</b> (4/5 동의 > 1/5 주장)</td></tr>
+        <tr><td><code>exposure_level</code></td><td>Core / Related / Peripheral</td><td>= <i>m<sub>iθ</sub></i> 대용치 → 노출 합성식에 직접 투입</td></tr>
+        <tr><td><code>inclusion_reason</code> / <code>need_review</code></td><td>편입 사유 / 검증 플래그</td><td>투명성·사후검증 / 데이터 검증 게이트</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 12 테마정의 3 - 품질 정량검증 -->
+<section class="slide" data-tag="4 · 테마 정의 인프라" data-title="분류 품질의 정량 검증 — 감(感)을 지표로 대체" data-sub='"테마를 몇 개로 나눌 것인가"는 직관이 아니라 데이터가 답한다'>
+  <div class="body">
+    <div class="grid3" style="flex:none">
+      <div class="card"><h4>분리도 (Separation)</h4><p class="small">테마 간 수익률 상관이 낮을수록 좋음 → 상관행렬의 <b>실루엣·모듈러리티</b>로 측정</p></div>
+      <div class="card"><h4>응집도 (Cohesion)</h4><p class="small">테마 내 종목 동조성이 높을수록 좋음 → 테마 내 평균 종목간 상관</p></div>
+      <div class="card gold"><h4>Breadth (폭)</h4><p class="small">상위 소수 종목이 수익 대부분 설명 시 "테마"가 아니라 "몇 종목 베팅"</p></div>
+    </div>
+    <div class="formula" data-tex="\text{breadth}_\theta=1-\frac{\text{상위 2종목 수익기여}}{\text{테마 총수익기여}},\qquad \text{HHI}_\theta=\sum_i s_{i\theta}^2"></div>
+    <div class="note"><b>해석:</b> breadth가 낮은(HHI 높은) 테마는 분산효과가 없어 <b>운용 가치가 떨어진다</b>. 단일 종목 왜곡 방지를 위해 <b>테마 지수 내 단일 종목 cap(예: 15%)</b>이 표준. 51개 sub-theme의 과분할 여부도 위 클러스터링 지표로 판정 — <b>"많을수록/적을수록 좋다"는 단정은 모두 오류이며 데이터가 결정한다.</b></div>
+    <div class="takeaway"><span class="k">연결</span><span>이 정량 검증은 곧 능동운용 기본법칙의 <b>BR(breadth)을 키우고 가짜 베팅을 제거</b>하는 작업 — 테마 인프라가 IR의 토대인 이유.</span></div>
+  </div>
+</section>
+
+<!-- 13 PASSIVE 1 - 최적화 -->
+<section class="slide" data-tag="5 · Passive 축" data-title="룰베이스 틸팅 — TE 예산 제약 최적화" data-sub="목적: 벤치마크 기준, 통제된 TE 안에서 룰베이스 테마 틸팅 · 재량 최소화">
+  <div class="body">
+    <div class="formula" data-tex="\max_{\mathbf{w}}\ \mathbf{w}^\top\mathbf{s}\quad\text{s.t.}\ \begin{cases}\sqrt{(\mathbf{w}-\mathbf{w}_b)^\top\Sigma(\mathbf{w}-\mathbf{w}_b)}\le TE_{\max}&\text{(추적오차 예산)}\\ \sum_i w_i=1,\ 0\le w_i\le c_i&\text{(완전투자·종목상한)}\\ |\beta_{p\theta}-\beta_{b\theta}|\le\delta_\theta\ \forall\theta&\text{(테마 노출 밴드)}\\ \sum_i|w_i-w_i^{\text{prev}}|\le\tau&\text{(회전율 한도)}\end{cases}"></div>
+    <div class="grid2" style="flex:none; gap:16px">
+      <div class="note" style="background:var(--soft2); color:var(--ink)"><b>목적함수</b> = 테마 스코어 극대화. <b>제약</b> = TE·집중도·회전율 통제. <b style="color:var(--navy)">λ 대신 TE<sub>max</sub>를 직접 묶는 것이 패시브의 표준</b> (λ는 결과로 내생 결정).</div>
+      <div class="note" style="background:var(--soft2); color:var(--ink)"><b>테마 노출 밴드 δ<sub>θ</sub></b>가 멀티섹터 테마를 <b style="color:var(--navy)">명시적 리스크 차원</b>으로 통제하는 핵심 장치. <i>Σ</i>는 Barra 팩터모델로 추정.</div>
+    </div>
+    <div class="takeaway"><span class="k">Passive 정수</span><span>"통제된 알파" — 스코어를 최대화하되 <b>TE·테마밴드·회전율을 하드 제약</b>으로 박는다. 제약은 TC(전이효율)를 낮추는 비용을 동반하므로 그 손실을 함께 모니터링한다.</span></div>
+  </div>
+</section>
+
+<!-- 14 PASSIVE 2 - TE→λ 예시 + 리밸런싱 (보강) -->
+<section class="slide" data-tag="5 · Passive 축 · 보강" data-title="TE 예산 → 틸트 강도 매핑 (예시) · 리밸런싱 trade-off">
+  <div class="body">
+    <div class="card navy" style="flex:none; border-left-color:var(--gold)">
+      <h4>예시(Illustrative) — TE 예산에서 허용 베팅 수 역산 <span style="color:var(--muted);font-weight:400">※ 가정치, 실제 추정 필요</span></h4>
+      <div class="formula" style="background:#fff; margin:8px 0" data-tex="TE\approx \Delta w\cdot \sigma_\theta\cdot\sqrt{N}\ \ (\text{독립 테마 베팅 }N\text{개})"></div>
+      <p class="small">가정: 테마 오버웨이트 <b>Δw = 3%p</b>, 테마 액티브 변동성 <b>σ<sub>θ</sub> = 25%</b> → 베팅당 TE 기여 ≈ 0.03×0.25 = <b class="tealc">0.75%p</b>. &nbsp;TE<sub>max</sub> = 1.5% 목표 시 허용 독립 베팅 수 <b>N ≈ (1.5/0.75)² = 4개</b>. → 능동운용 기본법칙의 <b>BR과 직접 연결</b>(독립 베팅 수가 곧 breadth).</p>
+    </div>
+    <div class="grid2" style="flex:none; gap:16px; align-items:start">
+      <table class="small">
+        <thead><tr><th>리밸런싱</th><th>신호반영</th><th>회전율/비용</th><th>적합</th></tr></thead>
+        <tbody>
+          <tr><td>반기</td><td>느림</td><td>낮음</td><td>저TE Core</td></tr>
+          <tr style="background:var(--gold-soft)"><td><b>분기</b></td><td>중간</td><td>중간</td><td class="tealc"><b>표준 권고</b></td></tr>
+          <tr><td>월</td><td>빠름</td><td>높음</td><td>액티브 경계</td></tr>
+        </tbody>
+      </table>
+      <ul class="small">
+        <li><b>노트레이드 밴드</b>: 목표-현재 괴리가 임계 이상일 때만 거래 → 비용 절감</li>
+        <li><b>비용 차감 최적화</b>: 목적함수에 <span class="inlinem" data-tex="-\gamma\sum_i|w_i-w_i^{\text{prev}}|"></span> 추가 → <b>순(net) 알파</b> 기준</li>
+        <li>상품 매핑: 저TE → enhanced index · 중TE → thematic tilt index · 고TE → active thematic</li>
+      </ul>
+    </div>
+    <div class="takeaway"><span class="k">권고</span><span>테마는 수명이 짧아 잦은 리밸런싱 유혹이 크나, 회전율은 비용·충격으로 알파를 잠식 → <b>분기 리밸런싱 + 노트레이드 밴드</b>를 패시브 기본값으로.</span></div>
+  </div>
+</section>
+
+<!-- 15 ACTIVE 1 - 스코어링 -->
+<section class="slide" data-tag="6 · Active 축" data-title="테마 매력도 스코어링 — 멀티팩터 결합" data-sub="목표: 시그널로 테마를 선정·타이밍하고 비중을 동적 조절해 알파 추구">
+  <div class="body">
+    <div class="formula" data-tex="\text{Score}_\theta=\sum_j \omega_j\,z_{j,\theta},\qquad \sum_j\omega_j=1\quad(z:\ \text{횡단면 표준화})"></div>
+    <table class="small" style="flex:none">
+      <thead><tr><th>시그널 축</th><th>대용 지표</th><th>의미</th></tr></thead>
+      <tbody>
+        <tr><td>모멘텀</td><td>테마지수 1/3/6M 수익률·추세강도</td><td>추세 추종</td></tr>
+        <tr><td>실적/펀더멘털</td><td>구성종목 EPS 리비전·매출성장</td><td>내러티브의 실적 확인</td></tr>
+        <tr><td>밸류에이션</td><td>테마 PER/PBR 자기역사 백분위</td><td>과열·되돌림 경계</td></tr>
+        <tr><td>자금흐름</td><td>테마 ETF 순유입·거래대금 점유율</td><td>수급·관심</td></tr>
+        <tr><td>뉴스/매크로(NLP)</td><td>뉴스 빈도·감성·정책 이벤트</td><td>내러티브 강도</td></tr>
+        <tr><td class="tealc"><b>breadth</b></td><td>1 − 상위2종목 기여</td><td class="tealc">상승의 폭(질) — 가짜 테마 필터</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><b>해석:</b> 단일 시그널(특히 모멘텀)만으론 과열 테마를 추격하다 되돌림에 노출. <b>모멘텀(추세)×밸류(과열)×breadth(질)×flow(수급)의 결합</b>이 핵심. 가중 ω<sub>j</sub>는 리짐에 따라 가변 — 위험선호기엔 모멘텀·flow↑, 위험회피기엔 밸류·실적↑.</div>
+  </div>
+</section>
+
+<!-- 16 ACTIVE 2 - 진입청산 + 동적비중 -->
+<section class="slide" data-tag="6 · Active 축" data-title="진입/청산 룰과 동적 비중 배분" data-sub="신호 강도를 λ에 매핑 + 변동성 타겟팅 + 리스크 패리티">
+  <div class="body">
+    <div class="grid2" style="flex:none; gap:18px">
+      <div>
+        <p class="small" style="margin-bottom:7px"><b>진입/청산 룰</b></p>
+        <ul class="small">
+          <li><b>추세추종</b>: Score 임계 돌파 + 모멘텀(+) 진입 / 음전환 청산</li>
+          <li><b>평균회귀</b>: 밸류 백분위 극단(95%↑)+모멘텀 둔화 → 차익실현</li>
+          <li><b>리짐 스위칭</b>: 변동성·신용·금리 국면으로 가중·총노출 전환 <span style="color:var(--muted)">(Hamilton형 Markov)</span></li>
+          <li><b>이벤트 드리븐</b>: 정책·기술 변곡 트리거 단기 오버레이</li>
+        </ul>
+      </div>
+      <div>
+        <p class="small" style="margin-bottom:7px"><b>동적 비중 — λ를 고정하지 않는다</b></p>
+        <div class="formula small" style="padding:9px" data-tex="\lambda_t=\lambda_{\max}\cdot g\!\Big(\tfrac{\text{Score}_t}{\sigma_{\text{Score}}}\Big)\cdot\tfrac{\sigma_{\text{target}}}{\hat\sigma_{p,t}}"></div>
+        <ul class="small" style="margin-top:9px">
+          <li><i>g(·)</i> 포화함수(tanh) — 신호 과신 방지</li>
+          <li><b>변동성 타겟팅</b>: 실현변동성↑ → 자동 디레버리징</li>
+        </ul>
+        <div class="formula small" style="padding:9px; margin-top:8px" data-tex="w_\theta\propto\frac{1/\sigma_\theta}{\sum_{\theta'}1/\sigma_{\theta'}}\ (\text{역변동성 리스크 패리티})"></div>
+      </div>
+    </div>
+    <div class="takeaway"><span class="k">원리</span><span>"좋은 신호일 때 더 크게, 변동성이 커지면 더 작게." 변동성 타겟팅은 테마 전략의 고질적 약점인 <b>과열기 낙폭(drawdown)을 구조적으로 완화</b>한다.</span></div>
+  </div>
+</section>
+
+<!-- 17 ACTIVE 3 - 수명주기 -->
+<section class="slide" data-tag="6 · Active 축" data-title="테마 수명주기 단계별 대응" data-sub="알파는 확산기에서, 손실은 과열을 확산으로 오인할 때 발생한다">
+  <div class="body">
+    <table style="flex:none">
+      <thead><tr><th>단계</th><th>특징</th><th>시그널 양상</th><th>대응</th></tr></thead>
+      <tbody>
+        <tr><td><b>태동</b> Emerging</td><td>소수 인지, 낮은 밸류·flow</td><td>모멘텀 약, breadth 낮음</td><td>소액 탐색 진입, 정보우위 추구</td></tr>
+        <tr style="background:var(--gold-soft)"><td class="tealc"><b>확산</b> Growth</td><td>실적·flow 동반 상승</td><td>모멘텀↑·breadth↑·실적 확인</td><td class="tealc"><b>핵심 오버웨이트 구간</b></td></tr>
+        <tr><td><b>과열</b> Mania</td><td>밸류 극단, 내러티브 과잉</td><td>밸류 백분위 극단, breadth 악화</td><td>비중 축소, 트레일링 스톱</td></tr>
+        <tr><td><b>소멸</b> Decline</td><td>모멘텀 음전환, flow 유출</td><td>전 시그널 약화</td><td>청산·언더웨이트</td></tr>
+      </tbody>
+    </table>
+    <div class="grid2" style="flex:none; gap:16px">
+      <div class="note"><b>과열 진입 경보:</b> <b>밸류에이션 백분위 극단 + breadth 악화의 동시 발생</b>이 신뢰도 높은 신호. 둘 중 하나만으론 약하다.</div>
+      <div class="note"><b>멀티테마 관리:</b> 공통 매크로 동조로 겉보기 분산이 과대평가될 수 있음 → 상관 높은 테마군(AI·반도체·DC·전력)을 <b>메가테마 클러스터로 묶어 cap</b>, 종목 중복노출도 합산 cap.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 통합 스펙트럼 -->
+<section class="slide" data-tag="7 · 통합 프레임워크" data-title="Core–Satellite 스펙트럼 — 하나의 방정식, 다른 λ 운용" data-sub="Passive와 Active는 단절된 전략이 아니라 재량·TE를 축으로 한 연속선">
+  <div class="body">
+    <table style="flex:none">
+      <thead><tr><th>운용 모드</th><th>λ 운용</th><th class="c">TE 목표</th><th class="c">리밸런싱</th><th class="c">재량</th><th>적합 슬리브</th></tr></thead>
+      <tbody>
+        <tr><td>Pure Passive Core</td><td>0</td><td class="c">&lt;0.5%</td><td class="c">반기</td><td class="c">없음</td><td>벤치마크 복제</td></tr>
+        <tr><td>Rule-based Tilt</td><td>고정·소폭</td><td class="c">1~2%</td><td class="c">분기</td><td class="c">거의 없음</td><td>Core 내 테마 틸팅</td></tr>
+        <tr><td>Systematic Active</td><td>동적(룰)</td><td class="c">3~5%</td><td class="c">월~분기</td><td class="c">모델</td><td>테마 Satellite</td></tr>
+        <tr><td>Discretionary Active</td><td>동적+재량</td><td class="c">5~8%+</td><td class="c">월/이벤트</td><td class="c">높음</td><td>고알파 Satellite</td></tr>
+      </tbody>
+    </table>
+    <div class="grid2" style="flex:none; gap:16px">
+      <div class="card navy"><h4>거버넌스 분리</h4><ul class="small"><li><span class="pill p">Core</span> 사전 승인 규칙만 집행, 재량 금지, 분기 위원회 점검</li><li><span class="pill a">Satellite</span> 재량 허용하되 TE·집중도·손절을 <b>하드 가드레일</b>로 부과</li></ul></div>
+      <div class="card"><h4>리스크 허용도별 배분(예시)</h4><p class="small">보수적 연금: <b>Core 85% / 테마 Satellite 15%</b><br>성장형: Satellite 비중 상향. 인프라(테마 정의·리스크 모델)는 <b>공유</b>하고 거버넌스만 분리 → 비용효율.</p></div>
+    </div>
+    <div class="takeaway"><span class="k">핵심</span><span>동일 마스터식 위에서 <b>λ 운용방식(고정 vs 동적)과 TE 예산만 바꾸면</b> 전 스펙트럼이 연속적으로 구현된다.</span></div>
+  </div>
+</section>
+
+<!-- 19 백테스트 -->
+<section class="slide" data-tag="8 · 백테스트 & 검증" data-title="백테스트 설계 원칙 · 성과지표 · 강건성">
+  <div class="body">
+    <div class="grid2" style="flex:none; gap:18px">
+      <div>
+        <p class="small" style="margin-bottom:7px"><b>편향 제거 (설계 원칙)</b></p>
+        <ul class="small">
+          <li><b>Look-ahead 제거</b>: 정의·매핑·시그널 모두 point-in-time</li>
+          <li><b>생존편향 제거</b>: 상폐·소멸 테마 포함 (수명주기 검증의 핵심 표본)</li>
+          <li><b>시점 일관성</b>: 분류 스냅샷 날짜별 보존</li>
+          <li><b>비용·충격 반영</b>: 회전율×(스프레드+충격) 차감 후 평가</li>
+        </ul>
+        <p class="small" style="margin:10px 0 6px"><b>강건성 점검</b></p>
+        <ul class="small">
+          <li>파라미터 민감도 → <b>평탄(robust) 영역</b> 선택, 과최적화 회피</li>
+          <li>리짐별 성과 분해 · 거래비용 시나리오 · 워크포워드</li>
+        </ul>
+      </div>
+      <div>
+        <p class="small" style="margin-bottom:7px"><b>성과·리스크 지표</b></p>
+        <table class="small">
+          <thead><tr><th>지표</th><th>의미</th></tr></thead>
+          <tbody>
+            <tr><td>IR = α / TE</td><td class="tealc">위험조정 초과수익 (핵심 KPI)</td></tr>
+            <tr><td>Tracking Error</td><td>액티브 리스크 크기</td></tr>
+            <tr><td>최대낙폭(MDD)</td><td>꼬리 리스크</td></tr>
+            <tr><td>회전율</td><td>비용·실행 부담</td></tr>
+            <tr><td>테마 기여도 분해</td><td>운 vs 실력 구분</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:10px"><b>해석:</b> 연기금 의사결정에선 절대수익보다 <b>IR·MDD가 우선</b>. 테마 기여도 분해가 "특정 테마 대박(운)"과 "체계적 선정·타이밍(실력)"을 구분.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 리스크 (보강: 크라우딩 지표) -->
+<section class="slide" data-tag="9 · 리스크 & 한계" data-title="리스크 매트릭스 — Buy-side 균형 시각" data-sub="가장 과소평가되는 리스크는 모델·데이터 운영 리스크">
+  <div class="body">
+    <div class="grid2" style="flex:none; gap:16px; align-items:start">
+      <table class="small">
+        <thead><tr><th>리스크</th><th>완화책</th></tr></thead>
+        <tbody>
+          <tr><td>테마 크라우딩</td><td>flow·포지셔닝 모니터, 클러스터 cap</td></tr>
+          <tr><td>밸류 과열</td><td>밸류 백분위 컷, 수명주기 진단</td></tr>
+          <tr><td>수명주기(소멸)</td><td>청산 룰 규율, 생존편향 없는 검증</td></tr>
+          <tr><td>모델 리스크(NLP)</td><td>source_count 앙상블, need_review, 사람 검수</td></tr>
+          <tr><td>오버피팅</td><td>워크포워드, 파라미터 평탄성, OOS</td></tr>
+          <tr><td>유동성·캐파시티</td><td>거래대금 필터, 유동성 가중</td></tr>
+          <tr><td>거버넌스</td><td>Core/Satellite 분리, 하드 가드레일</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div class="card gold"><h4>크라우딩 정량 지표 (보강)</h4><ul class="small"><li><b>밸류 스프레드</b>: 테마 내 고-저 밸류 종목 갭 압축 → 무차별 매수 신호</li><li><b>flow 상관</b>: 테마 ETF 자금유입의 동조성↑ → 동반 청산 위험</li><li><b>상대 회전율·거래대금 점유율</b> 급등 → 단기 과밀</li></ul></div>
+        <div class="card" style="margin-top:12px; border-left-color:var(--navy)"><h4>한국시장 특수 점검</h4><p class="small">중소형주 편중 테마(로봇·2차전지 소재)의 <b>KOSDAQ 유동성·캐파시티 제약</b>, 공매도 제도·가격제한폭 등 미시구조 차이를 캐파시티 산정에 반영.</p></div>
+      </div>
+    </div>
+    <div class="takeaway"><span class="k">실사 포인트</span><span>화려한 인샘플 성과보다 <b>아웃샘플 강건성</b>을 신뢰하라. "숫자가 틀리면 발간을 막는" 검증 게이트가 알파 모델만큼 중요하다.</span></div>
+  </div>
+</section>
+
+<!-- 21 로드맵 -->
+<section class="slide" data-tag="10 · 운용 제언" data-title="단계별 도입 로드맵 & 연금 운용 권고" data-sub="Pilot → Build → Scale-up · 게이트 KPI로 단계 전환">
+  <div class="body">
+    <table class="small" style="flex:none">
+      <thead><tr><th>단계</th><th>Passive 축</th><th>Active 축</th><th>게이트 KPI</th></tr></thead>
+      <tbody>
+        <tr><td><b>Pilot</b><br>0~6M</td><td>3~5개 메가테마 저TE 틸팅(TE&lt;1.5%), 분기 리밸런싱</td><td>페이퍼 트레이딩 시그널 검증</td><td class="tealc">OOS IR&gt;0.5, 회전율 한도 준수</td></tr>
+        <tr><td><b>Build</b><br>6~12M</td><td>테마밴드·노트레이드밴드 정착, 정의 분기 갱신 자동화</td><td>소액 실집행(Sat 5%), 변동성 타겟팅</td><td class="tealc">TE 실현≈목표, MDD 통제</td></tr>
+        <tr><td><b>Scale-up</b><br>12~24M</td><td>thematic tilt index 상품화 검토</td><td>Sat 10~15%, 멀티테마 리스크 패리티</td><td class="tealc">누적 IR, 기여도 안정성</td></tr>
+      </tbody>
+    </table>
+    <div class="grid2" style="flex:none; gap:14px">
+      <div class="card navy"><h4>연금 운용 5대 권고</h4><ul class="small"><li><b>이중 거버넌스</b>: 룰베이스 Core + 액티브 Satellite 책임 분리</li><li><b>인프라 우선 투자</b>: 알파 모델보다 정의 파이프라인·검증 게이트 먼저</li><li><b>리스크 예산 통제</b>: λ 직접 키우지 말고 TE·밴드·cap으로 간접</li></ul></div>
+      <div class="card gold"><h4>제도화 · 모니터링</h4><ul class="small"><li><b>수명주기 규율</b>: 과열(밸류 극단+breadth 악화) 시 자동 축소를 룰로 박제</li><li><b>KPI 대시보드</b>: IR·TE·MDD·회전율·기여도·매핑 신뢰도·데이터 freshness</li></ul></div>
+    </div>
+    <div class="takeaway"><span class="k">결론</span><span>성패는 <b>테마 선구안이 아니라 ① 재현 가능한 정의 인프라 ② 리스크 예산 내 규율 틸팅 ③ 수명주기 청산 규율 ④ 모델·데이터 거버넌스</b>에 달려 있다.</span></div>
+  </div>
+</section>
+
+<!-- 22 REFERENCES -->
+<section class="slide" data-tag="Appendix" data-title="방법론 출처 & 검증 필요 항목">
+  <div class="body">
+    <div class="grid2" style="flex:none; gap:20px">
+      <div>
+        <p class="small" style="margin-bottom:7px"><b>학술·실무 토대 (References)</b></p>
+        <ul class="small">
+          <li>Grinold (1989), <i>The Fundamental Law of Active Management</i>, JPM — IR=IC·√BR</li>
+          <li>Clarke, de Silva, Thorley (2002), <i>Portfolio Constraints & the Fundamental Law</i>, FAJ 58(5) — Transfer Coefficient</li>
+          <li>Grinold & Kahn (2000), <i>Active Portfolio Management</i></li>
+          <li>Black & Litterman (1992), <i>Global Portfolio Optimization</i>, FAJ — 뷰 결합</li>
+          <li>Jegadeesh & Titman (1993) · Moskowitz, Ooi, Pedersen (2012) — 모멘텀/시계열 추세</li>
+          <li>Hamilton (1989) — Markov 리짐 스위칭</li>
+          <li>Asness, Moskowitz, Pedersen (2013), <i>Value and Momentum Everywhere</i></li>
+        </ul>
+      </div>
+      <div>
+        <p class="small" style="margin-bottom:7px"><b>검증 필요 항목 (Buy-side 실사 노트)</b></p>
+        <ul class="small">
+          <li>테마 ETF 자금유입·인덱스 성과의 <b>구체 수치</b> → 시점·지역별 재검증 (본 자료는 방향성만 전제)</li>
+          <li>51개 sub-theme의 통계적 적정 분할 수 → <b>실제 상관행렬 클러스터링</b>으로 확정</li>
+          <li>자체 NLP 분류 정밀도(precision/recall) → 사람 검수 샘플로 정량 측정</li>
+          <li>실시간 데이터 소스(지수·flow) 가용성 → 인프라 설계의 선결 조건</li>
+        </ul>
+        <div class="note" style="margin-top:12px"><b>Disclaimer:</b> 본 자료는 리서치·전략 검토 목적이며, 실제 투자 판단에는 추가적 리스크 관리·컴플라이언스·포트폴리오 제약 검토가 필요하다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<!-- ============ /SLIDES SOURCE ============ -->
+
+<script>
+(function(){
+  var src = document.getElementById('src');
+  var scaler = document.getElementById('scaler');
+  var slides = Array.prototype.slice.call(src.querySelectorAll('.slide'));
+  var total = slides.length;
+  // build header/footer for non-cover slides
+  slides.forEach(function(s, i){
+    if(!s.classList.contains('cover')){
+      var tag = s.getAttribute('data-tag')||'';
+      var title = s.getAttribute('data-title')||'';
+      var sub = s.getAttribute('data-sub')||'';
+      var head = document.createElement('div'); head.className='shead';
+      head.innerHTML = '<div><div class="stag">'+tag+'</div><div class="stitle">'+title+'</div>'+(sub?'<div class="ssub">'+sub+'</div>':'')+'</div><div class="snum">'+(i+1).toString().padStart(2,'0')+' / '+total+'</div>';
+      s.insertBefore(head, s.firstChild);
+    }
+    var f = document.createElement('div'); f.className='footer';
+    f.innerHTML = '<span>테마 로테이션 In-depth · Buy-side 의사결정용</span><span>CONFIDENTIAL · 2026-06-27 · '+(i+1)+'</span>';
+    s.appendChild(f);
+    scaler.appendChild(s);
+  });
+
+  var idx = 0;
+  function show(n){
+    idx = Math.max(0, Math.min(total-1, n));
+    slides.forEach(function(s,i){ s.classList.toggle('active', i===idx); });
+    document.getElementById('cnt').textContent = (idx+1)+' / '+total;
+    document.getElementById('bar').style.width = ((idx+1)/total*100)+'%';
+  }
+  function fit(){
+    var sx = window.innerWidth/1280, sy = window.innerHeight/720;
+    scaler.style.transform = 'scale('+Math.min(sx,sy)*0.98+')';
+  }
+  window.addEventListener('resize', fit); fit(); show(0);
+
+  document.getElementById('next').onclick=function(){show(idx+1);};
+  document.getElementById('prev').onclick=function(){show(idx-1);};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){show(idx+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(idx-1);}
+    else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(total-1);}
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement){document.documentElement.requestFullscreen();}else{document.exitFullscreen();} }
+  });
+  document.getElementById('stage').addEventListener('click',function(e){
+    if(e.clientX > window.innerWidth*0.5){show(idx+1);}else{show(idx-1);}
+  });
+
+  // render math
+  function renderMath(){
+    document.querySelectorAll('[data-tex]').forEach(function(el){
+      try{ katex.render(el.getAttribute('data-tex'), el, {throwOnError:false, displayMode: !el.classList.contains('inlinem')}); }catch(e){}
+    });
+    if(window.renderMathInElement){
+      renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+    }
+  }
+  if(document.readyState!=='loading'){setTimeout(renderMath,300);}else{window.addEventListener('DOMContentLoaded',function(){setTimeout(renderMath,300);});}
+  window.addEventListener('load', renderMath);
+})();
+</script>
+</body>
+</html>

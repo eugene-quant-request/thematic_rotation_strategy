@@ -1,0 +1,18 @@
+# Theme Master 파이프라인 의존성
+pandas>=2.0
+openpyxl>=3.1
+PyYAML>=6.0
+
+# 크롤러(naver/finup/alpha) 의존성
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+numpy>=1.24
+
+# DB + 환경변수
+duckdb>=1.5
+python-dotenv>=1.0
+pyxlsb>=1.0       # ETF PDF(xlsb) 파싱용
+
+# 리포트 차트
+matplotlib>=3.7

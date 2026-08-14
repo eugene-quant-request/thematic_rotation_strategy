@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>테마 로테이션 전략 — 목차</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#16202e;background:#eef2f7;padding:40px 20px;}
+  .doc{max-width:960px;margin:0 auto;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.08);overflow:hidden;}
+  .head{background:#13243d;color:#fff;padding:34px 44px;}
+  .head .kick{font-size:12px;letter-spacing:.22em;color:#c69a43;font-weight:700;text-transform:uppercase;}
+  .head h1{font-size:28px;font-weight:800;margin:10px 0 6px;line-height:1.2;}
+  .head p{font-size:14px;color:#bcd0e6;}
+  .meta{display:flex;gap:30px;margin-top:16px;font-size:12px;color:#9fb6cf;}
+  .meta b{color:#fff;display:block;margin-top:2px;}
+  .toc{padding:30px 44px 40px;}
+  .ch{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #eef2f7;}
+  .ch:last-child{border-bottom:none;}
+  .num{flex-shrink:0;width:40px;height:40px;border-radius:9px;background:#0f7b86;color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .ch.group .num{background:#13243d;}
+  .body{flex:1;}
+  .title{font-size:17px;font-weight:700;color:#13243d;}
+  .sub{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:5px;}
+  .sub li{font-size:13.5px;color:#42566e;padding-left:16px;position:relative;line-height:1.45;}
+  .sub li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;background:#c69a43;border-radius:2px;transform:rotate(45deg);}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:20px;margin-left:7px;vertical-align:middle;}
+  .tag.p{background:#e2efe9;color:#177a55;} .tag.a{background:#fbeaea;color:#b23a3a;} .tag.n{background:#f3ead2;color:#7a6326;}
+  .foot{padding:16px 44px;background:#f5f7fa;border-top:1px solid #e2e7ee;font-size:11px;color:#6b7d93;}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="head">
+    <div class="kick">Buy-side In-depth Research · 목차</div>
+    <h1>테마 로테이션(Thematic Rotation) 전략</h1>
+    <p>Passive Core 체계화와 Active Overlay를 잇는 운용 스펙트럼 — 업종 틸팅에서 테마 틸팅으로</p>
+    <div class="meta">
+      <div>대상<b>연기금 CIO·운용역·자산배분위원회</b></div>
+      <div>구성<b>10개 챕터</b></div>
+      <div>작성일<b>2026-06-28</b></div>
+    </div>
+  </div>
+
+  <div class="toc">
+
+    <div class="ch group">
+      <div class="num">1</div>
+      <div class="body">
+        <div class="title">Executive Summary</div>
+        <ul class="sub">
+          <li>핵심 결론 두괄식 — 테마 틸팅 = 업종 틸팅의 확장(동일 마스터 방정식)</li>
+          <li>Passive(통제된 알파)·Active(타이밍·동적비중) 두 축의 요지 압축</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ch group">
+      <div class="num">2</div>
+      <div class="body">
+        <div class="title">왜 지금 테마 로테이션인가 (Why Now)</div>
+        <ul class="sub">
+          <li>2-1. GICS 업종 분류의 구조적 한계 — 멀티섹터 테마(AI·조선/방산) 포착 실패</li>
+          <li>2-2. 테마형 ETF·인덱스의 제도화, 패시브 환경의 알파 압력</li>
+          <li>2-3. 자산배분에서의 전략적 위치 (중간 계층 meso-allocation)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ch group">
+      <div class="num">3</div>
+      <div class="body">
+        <div class="title">이론적 토대: 업종 틸팅에서 테마 틸팅으로</div>
+        <ul class="sub">
+          <li>3-1. Core(β) + Satellite(α) 구조 일반론</li>
+          <li>3-2. MSCI Barra Factor Model 해부 · 테마 노출 합성 β<sub>pθ</sub>=Σw<sub>i</sub>m<sub>iθ</sub></li>
+          <li>3-3. BlackRock 비중조정식 w<sub>θ</sub>=w<sub>θ</sub><sup>bench</sup>+λ·Score<sub>θ</sub> (λ·TE 관계)</li>
+          <li>3-4. 능동운용 기본법칙 IR=IC·√BR · Transfer Coefficient<span class="tag n">보강</span></li>
+          <li>3-5. 업종 틸팅 vs 테마 틸팅 비교 (분류·데이터·리밸런싱·장단점)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ch group">
+      <div class="num">4</div>
+      <div class="body">
+        <div class="title">테마 정의 인프라 (Theme Definition Layer)</div>
+        <ul class="sub">
+          <li>4-1. 글로벌 테마 인덱스 벤치마킹 (MSCI·Bloomberg·S&P DJI·FTSE·Syntax)</li>
+          <li>4-2. 자체 테마 분류 4단계 파이프라인 (유니버스→NLP→매핑→GraphDB·LLM, 60~80 테마)</li>
+          <li>4-3. 분류 품질의 정량 검증 — 분리도·응집도·breadth/HHI</li>
+          <li>4-4. 데이터 거버넌스 (point-in-time·검증 게이트·업데이트 주기)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ch group">
+      <div class="num">5</div>
+      <div class="body">
+        <div class="title">Passive 축 — 인덱스 운용체계 내 체계적 구현 <span class="tag p">Passive</span></div>
+        <ul class="sub">
+          <li>5-1. 룰베이스 테마 틸팅 규칙 (오버/언더웨이트)</li>
+          <li>5-2. Tracking Error·리스크 예산 제약 하의 최적화 · TE→λ 매핑 예시</li>
+          <li>5-3. 리밸런싱·거래비용·회전율 trade-off (노트레이드 밴드)</li>
+          <li>5-4. 패시브 상품화 관점 (인덱스 설계·캐파시티·유동성)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ch group">
+      <div class="num">6</div>
+      <div class="body">
+        <div class="title">Active 축 — 적극적 테마 로테이션 전략 <span class="tag a">Active</span></div>
+        <ul class="sub">
+          <li>6-1. 테마 매력도 스코어링 (모멘텀·실적·밸류·flow·NLP·breadth 결합)</li>
+          <li>6-2. 진입/청산 룰 (추세추종·평균회귀·리짐 스위칭·이벤트 드리븐)</li>
+          <li>6-3. 동적 비중 배분 (신호→λ 매핑·변동성 타겟팅·리스크 패리티)</li>
+          <li>6-4. 테마 수명주기 단계별 대응 (태동→확산→과열→소멸)</li>
+          <li>6-5. 멀티 테마 포트폴리오 상관·집중도 관리 (클러스터 cap)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ch group">
+      <div class="num">7</div>
+      <div class="body">
+        <div class="title">통합 프레임워크: Core–Satellite 스펙트럼</div>
+        <ul class="sub">
+          <li>패시브 Core ~ 액티브 Satellite 연속선 배치 (λ 운용·TE 예산)</li>
+          <li>자산군·리스크 허용도별 배분 가이드, Core/Satellite 거버넌스 분리</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ch group">
+      <div class="num">8</div>
+      <div class="body">
+        <div class="title">백테스트 & 검증 방법론</div>
+        <ul class="sub">
+          <li>8-1. 설계 원칙 (look-ahead·생존편향 제거, 시점 일관성)</li>
+          <li>8-2. 성과·리스크 지표 (IR·TE·MDD·회전율·테마 기여도 분해)</li>
+          <li>8-3. 강건성 점검 (파라미터 민감도·리짐별 성과·워크포워드)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ch group">
+      <div class="num">9</div>
+      <div class="body">
+        <div class="title">리스크 및 한계 (Risk & Caveats)</div>
+        <ul class="sub">
+          <li>테마 크라우딩·밸류 과열·수명주기 리스크 (크라우딩 정량지표)</li>
+          <li>모델 리스크(NLP 분류 오류·데이터 편향)·오버피팅</li>
+          <li>유동성·캐파시티·규제·거버넌스 점검 (KOSDAQ 특수성)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ch group">
+      <div class="num">10</div>
+      <div class="body">
+        <div class="title">결론 및 운용 제언 (Actionable Roadmap)</div>
+        <ul class="sub">
+          <li>Passive/Active 단계별 도입 로드맵 (Pilot → Build → Scale-up)</li>
+          <li>연금 운용 체계 권고 및 KPI (이중 거버넌스·게이트 KPI)</li>
+          <li>Appendix — 방법론 출처(References) · 검증 필요 항목</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">본 자료는 리서치·전략 검토 목적이며, 실제 투자 판단에는 추가적 리스크 관리·컴플라이언스·포트폴리오 제약 검토가 필요하다. · CONFIDENTIAL</div>
+</div>
+</body>
+</html>

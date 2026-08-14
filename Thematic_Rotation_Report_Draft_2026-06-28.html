@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theme Rotation Strategy | HTML Report Draft</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --paper: #ffffff;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e5eaf1;
+      --navy: #10233f;
+      --blue: #2678ff;
+      --teal: #10a6a0;
+      --red: #e35d6a;
+      --orange: #f59e3d;
+      --gray: #8b96a8;
+      --soft-blue: #edf5ff;
+      --soft-teal: #eafaf8;
+      --soft-red: #fff0f2;
+      --soft-orange: #fff5e8;
+      --radius: 18px;
+      --shadow: 0 18px 45px rgba(16, 35, 63, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", "Pretendard", "Segoe UI", "Malgun Gothic", sans-serif;
+      line-height: 1.72;
+      letter-spacing: 0;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+      overflow-y: auto;
+    }
+
+    .brand {
+      padding: 4px 4px 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+    .brand strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.3;
+      color: var(--navy);
+    }
+    .brand span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    nav a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: #506070;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    nav a:hover { background: var(--soft-blue); color: var(--blue); }
+
+    main {
+      min-width: 0;
+      padding: 48px 56px 72px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #10233f 0%, #173a6d 56%, #1d7eff 100%);
+      color: #fff;
+      border-radius: 28px;
+      padding: 58px 60px;
+      box-shadow: var(--shadow);
+      min-height: 440px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) 360px;
+      gap: 42px;
+      align-items: center;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(38px, 5vw, 68px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .hero p {
+      margin: 24px 0 0;
+      max-width: 780px;
+      color: rgba(255,255,255,0.82);
+      font-size: 19px;
+      line-height: 1.7;
+    }
+    .hero-meta {
+      display: grid;
+      gap: 12px;
+    }
+    .hero-card {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(14px);
+    }
+    .hero-card b {
+      display: block;
+      color: #ffffff;
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+    .hero-card span {
+      color: rgba(255,255,255,0.76);
+      font-size: 13px;
+    }
+
+    section {
+      margin-top: 34px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 34px;
+      box-shadow: 0 10px 28px rgba(16, 35, 63, 0.045);
+    }
+    section.part {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 18px 0 0;
+    }
+    .part-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 4px 10px;
+      border-bottom: 2px solid #dce7f5;
+    }
+    .part-title h2 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.25;
+      color: var(--navy);
+    }
+    .part-title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    h2, h3, h4 { letter-spacing: 0; }
+    h2 {
+      margin: 0 0 16px;
+      color: var(--navy);
+      font-size: 30px;
+      line-height: 1.25;
+    }
+    h3 {
+      margin: 0 0 14px;
+      color: var(--navy);
+      font-size: 22px;
+      line-height: 1.35;
+    }
+    h4 {
+      margin: 0 0 10px;
+      color: var(--navy);
+      font-size: 16px;
+    }
+    p { margin: 0 0 14px; }
+    .lead {
+      color: #334155;
+      font-size: 18px;
+      line-height: 1.75;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      background: #fff;
+    }
+    .card.blue { background: var(--soft-blue); border-color: #d3e5ff; }
+    .card.teal { background: var(--soft-teal); border-color: #c9f0ec; }
+    .card.red { background: var(--soft-red); border-color: #ffd5db; }
+    .card.orange { background: var(--soft-orange); border-color: #ffe0b8; }
+    .card h4 { display: flex; align-items: center; gap: 9px; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex: 0 0 auto;
+    }
+    .dot.teal { background: var(--teal); }
+    .dot.red { background: var(--red); }
+    .dot.orange { background: var(--orange); }
+    .dot.gray { background: var(--gray); }
+
+    ul {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      position: relative;
+      padding-left: 18px;
+      margin: 7px 0;
+      color: #334155;
+    }
+    li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #eef4fb;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--blue); font-weight: 800; }
+    .neg { color: var(--red); font-weight: 800; }
+    .warn { color: var(--orange); font-weight: 800; }
+
+    .chart-box {
+      min-height: 260px;
+      border: 1px dashed #c8d5e6;
+      border-radius: 18px;
+      background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        repeating-linear-gradient(90deg, transparent 0 38px, rgba(38,120,255,0.04) 38px 39px),
+        repeating-linear-gradient(0deg, transparent 0 38px, rgba(38,120,255,0.04) 38px 39px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .chart-box strong {
+      display: block;
+      color: var(--navy);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+    .pipe-step {
+      position: relative;
+      padding: 18px 14px;
+      border-radius: 16px;
+      background: #f4f8fd;
+      border: 1px solid #dce7f5;
+      min-height: 116px;
+    }
+    .pipe-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -9px;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      background: #f4f8fd;
+      border-top: 1px solid #dce7f5;
+      border-right: 1px solid #dce7f5;
+      transform: translateY(-50%) rotate(45deg);
+      z-index: 2;
+    }
+    .pipe-step b {
+      display: block;
+      color: var(--navy);
+      line-height: 1.35;
+      font-size: 14px;
+    }
+    .pipe-step span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 180px;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .stage-row:last-child { border-bottom: 0; }
+    .stage-name {
+      font-weight: 850;
+      color: var(--navy);
+    }
+    .stage-bar {
+      height: 12px;
+      background: #edf2f7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stage-bar i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #edf2f7;
+      color: #526174;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .tag.blue { color: var(--blue); background: var(--soft-blue); }
+    .tag.teal { color: var(--teal); background: var(--soft-teal); }
+    .tag.red { color: var(--red); background: var(--soft-red); }
+    .tag.orange { color: var(--orange); background: var(--soft-orange); }
+
+    .callout {
+      margin-top: 20px;
+      padding: 20px 22px;
+      border-radius: 18px;
+      background: #f7faff;
+      border: 1px solid #dce7f5;
+      color: #334155;
+    }
+    .callout b { color: var(--navy); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .footnote {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .print-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 20;
+      border: 0;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #fff;
+      padding: 13px 18px;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #193b68; }
+
+    @media (max-width: 1180px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      main { padding: 28px 22px 60px; }
+      .hero { grid-template-columns: 1fr; padding: 42px 32px; }
+      .pipeline { grid-template-columns: 1fr; }
+      .pipe-step:not(:last-child)::after { display: none; }
+    }
+    @media (max-width: 760px) {
+      nav { grid-template-columns: 1fr; }
+      section { padding: 24px 18px; }
+      .grid, .grid.three, .grid.four, .two-col { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 40px; }
+      .stage-row { grid-template-columns: 1fr; }
+      .print-btn { display: none; }
+      table { font-size: 13px; }
+      th, td { padding: 10px 11px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .shell { display: block; }
+      aside, .print-btn { display: none; }
+      main { padding: 0; }
+      .hero, section {
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border-radius: 0;
+      }
+      section { margin-top: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">PDF로 인쇄</button>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <strong>Theme Rotation Strategy</strong>
+        <span>AI 기반 테마 맵으로 시장의 주도 내러티브를 추적하는 인뎁스 리서치 초안</span>
+      </div>
+      <nav>
+        <a href="#summary">Executive Summary</a>
+        <a href="#concept">I. 테마 로테이션</a>
+        <a href="#engine">II. AI Theme Mapping Engine</a>
+        <a href="#metrics">III. 지표 체계</a>
+        <a href="#lifecycle">IV. Life Cycle</a>
+        <a href="#strategy">V. 전략 활용</a>
+        <a href="#backtest">VI. 백테스트</a>
+        <a href="#weekly">VII. Weekly Report</a>
+        <a href="#operation">VIII. 운영·리스크</a>
+        <a href="#appendix">Appendix</a>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div>
+          <h1>Theme Rotation Strategy</h1>
+          <p>
+            테마 로테이션은 시장 관심, 가격 모멘텀, 거래대금, 수급, Catalyst, Risk를 결합해
+            주도 테마의 이동을 추적하는 액티브 리서치 프레임워크다.
+            본 초안은 Proprietary Thematic Intelligence Engine을 활용한 테마 생성,
+            Life Cycle 분류, 전략 신호화, 백테스트 설계를 하나의 보고서 구조로 정리한다.
+          </p>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-card">
+            <b>Purpose</b>
+            <span>Weekly Theme Rotation Report의 사전 설명 자료</span>
+          </div>
+          <div class="hero-card">
+            <b>Scope</b>
+            <span>Theme Master · Theme Score · Life Cycle · Strategy Signal</span>
+          </div>
+          <div class="hero-card">
+            <b>Design Principle</b>
+            <span>Clean · Minimal · Data-driven · Modern Finance</span>
+          </div>
+        </div>
+      </header>
+
+      <section id="summary">
+        <h2>Executive Summary</h2>
+        <p class="lead">
+          본 리포트의 핵심 결론은 명확하다. 테마 로테이션은 단순히 이번 주 강한 테마를 나열하는 작업이 아니라,
+          테마를 정의하고, 시장 반응으로 검증하며, Life Cycle에 따라 포트폴리오 행동으로 연결하는 투자 의사결정 체계다.
+        </p>
+        <div class="grid four">
+          <div class="card blue">
+            <h4><span class="dot"></span>Theme as Narrative</h4>
+            <p>테마는 업종 경계를 가로지르는 시장 내러티브이며, 가격과 거래대금 반응을 통해 투자 가능성이 확인된다.</p>
+          </div>
+          <div class="card teal">
+            <h4><span class="dot teal"></span>AI Mapping Engine</h4>
+            <p>Word2Vec, Embedding, Semantic Similarity, Graph Clustering을 통해 테마-종목 관계를 구조화한다.</p>
+          </div>
+          <div class="card orange">
+            <h4><span class="dot orange"></span>Life Cycle</h4>
+            <p>Emerging, Acceleration, Leadership, Crowded, Cooling, Reversal의 6단계로 테마의 현재 위치를 판단한다.</p>
+          </div>
+          <div class="card red">
+            <h4><span class="dot red"></span>Strategy Signal</h4>
+            <p>Long Signal은 주도 후보를, Short 또는 Underweight Signal은 과열과 둔화 리스크를 포착한다.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <b>핵심 메시지:</b> 테마 로테이션 전략의 가치는 데이터 소스 자체가 아니라, 테마를 정의하고 측정하고
+          포트폴리오 의사결정으로 연결하는 반복 가능한 프레임워크에 있다.
+        </div>
+      </section>
+
+      <section class="part" id="concept">
+        <div class="part-title">
+          <h2>Part I. 테마 로테이션의 개념</h2>
+          <p>Theme Rotation Concept</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>1. 테마 로테이션이란 무엇인가</h3>
+        <p>
+          테마 로테이션은 시장의 관심과 자금이 특정 테마에서 다른 테마로 이동하는 현상이다.
+          전통적인 업종 로테이션이 경기와 이익 사이클을 설명한다면, 테마 로테이션은 정책, 기술 변화,
+          공급망 이슈, 사회적 관심, 이벤트 플로우가 가격과 거래대금에 반영되는 과정을 설명한다.
+        </p>
+        <div class="pipeline">
+          <div class="pipe-step"><b>Event</b><span>정책, 기술, 수주, 실적, 매크로 이벤트 발생</span></div>
+          <div class="pipe-step"><b>Attention</b><span>뉴스와 투자자 관심 증가</span></div>
+          <div class="pipe-step"><b>Liquidity</b><span>거래대금과 수급 유입</span></div>
+          <div class="pipe-step"><b>Momentum</b><span>가격 모멘텀 강화</span></div>
+          <div class="pipe-step"><b>Breadth</b><span>테마 내 상승 종목 확산</span></div>
+          <div class="pipe-step"><b>Leadership</b><span>주도 테마와 핵심 종목 확인</span></div>
+          <div class="pipe-step"><b>Risk</b><span>과열, 쏠림, 되돌림 위험 점검</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>2. 업종 로테이션과 테마 로테이션의 차이</h3>
+        <table>
+          <thead>
+            <tr><th>구분</th><th>업종 로테이션</th><th>테마 로테이션</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>분류 기준</td><td>고정 업종 분류</td><td>AI 기반 테마 맵, 이벤트, 기술, 정책, 내러티브</td></tr>
+            <tr><td>핵심 데이터</td><td>EPS, 밸류에이션, 경기 사이클</td><td>가격, 거래대금, Breadth, 수급, Catalyst, Risk</td></tr>
+            <tr><td>반응 속도</td><td>상대적으로 느림</td><td>빠르고 이벤트 민감도 높음</td></tr>
+            <tr><td>종목 구성</td><td>고정적</td><td>동적이며 복수 테마 노출 가능</td></tr>
+            <tr><td>전략 성격</td><td>중기 배분</td><td>단기~중기 액티브 대응</td></tr>
+            <tr><td>주요 리스크</td><td>경기 사이클 오판</td><td>테마 과열, 소멸, 노이즈 편입</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h3>3. 왜 EPS Revision만으로는 부족한가</h3>
+        <div class="two-col">
+          <div>
+            <p>
+              테마 장세에서는 가격과 거래대금이 실적 추정치보다 먼저 움직이는 경우가 많다.
+              특정 테마의 초기 구간에서는 아직 애널리스트 커버리지나 실적 추정치 변화가 충분하지 않을 수 있으며,
+              시장은 정책, 공급망, 기술 변화, 이벤트 기대를 먼저 가격에 반영한다.
+            </p>
+            <ul>
+              <li>테마 구성 종목의 실적 커버리지가 균질하지 않다.</li>
+              <li>초기 테마는 이벤트와 기대가 먼저 반영된다.</li>
+              <li>EPS Revision은 후행 확인 지표가 될 수 있다.</li>
+              <li>거래대금과 수급은 시장 관심의 실시간 신호에 가깝다.</li>
+            </ul>
+          </div>
+          <div class="chart-box">
+            <div>
+              <strong>[가격·거래대금·EPS Revision 반응 시차 차트 삽입]</strong>
+              테마 이벤트 발생 후 시장 반응과 실적 추정치 반영 시차를 비교
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="part" id="engine">
+        <div class="part-title">
+          <h2>Part II. Proprietary AI Theme Mapping Engine</h2>
+          <p>Theme Generation & Mapping</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>4. Thematic Intelligence Engine의 역할</h3>
+        <p>
+          Thematic Intelligence Engine은 단순한 키워드 매칭 도구가 아니다. 다양한 텍스트 신호와 시장 반응을 결합해
+          테마 후보를 생성하고, 기업과 테마 간 관계를 의미 공간과 네트워크 구조에서 추정하며,
+          최종적으로 Theme Master라는 관리 가능한 기준 테이블로 정리한다.
+        </p>
+        <div class="pipeline">
+          <div class="pipe-step"><b>Raw Text & Market Signals</b><span>다중 텍스트와 시장 반응</span></div>
+          <div class="pipe-step"><b>Theme Candidate</b><span>테마 후보 생성</span></div>
+          <div class="pipe-step"><b>Embedding Space</b><span>의미 벡터화</span></div>
+          <div class="pipe-step"><b>Similarity Score</b><span>테마-기업 유사도</span></div>
+          <div class="pipe-step"><b>Graph Cluster</b><span>네트워크 군집화</span></div>
+          <div class="pipe-step"><b>Market Validation</b><span>가격·거래대금 검증</span></div>
+          <div class="pipe-step"><b>Theme Master</b><span>최종 테마 기준표</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>5. Word2Vec / Embedding / Graph Clustering 구조</h3>
+        <div class="two-col">
+          <div class="card">
+            <h4><span class="dot"></span>Semantic Mapping</h4>
+            <p>
+              테마 키워드와 기업 설명을 동일한 의미 공간에 배치하고, Cosine Similarity 기반으로 관련 가능성이 높은
+              후보 종목을 추출한다. 이 단계는 테마와 종목 간 언어적 근접성을 측정하는 역할을 한다.
+            </p>
+            <ul>
+              <li>theme vector</li>
+              <li>company vector</li>
+              <li>semantic similarity score</li>
+              <li>candidate stock pool</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4><span class="dot teal"></span>Network Validation</h4>
+            <p>
+              종목 간 동시 언급, 의미 유사도, 가격 동조화, 거래대금 반응을 네트워크 edge로 설정하고,
+              Graph Clustering을 통해 테마 군집을 식별한다.
+            </p>
+            <ul>
+              <li>graph cluster score</li>
+              <li>co-movement signal</li>
+              <li>volume response</li>
+              <li>market validation score</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>6. Theme Master 구조</h3>
+        <p>
+          Theme Master는 테마 로테이션 분석의 기준 테이블이다. 이 테이블은 테마명, 종목, 노출 강도,
+          유사도 점수, 시장 검증 점수, 다중 테마 노출 여부, 리뷰 필요 여부를 포함한다.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Field</th><th>설명</th><th>활용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>standard_theme_id</td><td>표준 테마 ID</td><td>주간 업데이트와 이력 관리</td></tr>
+            <tr><td>standard_theme_name</td><td>표준 테마명</td><td>리포트 표기와 테마 비교</td></tr>
+            <tr><td>stock_code / stock_name</td><td>편입 종목 식별자</td><td>테마 지수와 종목 신호 산출</td></tr>
+            <tr><td>semantic_similarity_score</td><td>의미 유사도 점수</td><td>후보 편입 근거</td></tr>
+            <tr><td>graph_cluster_score</td><td>네트워크 군집 점수</td><td>테마 내 구조적 연관성 확인</td></tr>
+            <tr><td>market_validation_score</td><td>가격·거래대금 반응 검증 점수</td><td>시장 반응 기반 필터링</td></tr>
+            <tr><td>exposure_level</td><td>Core / Related / Peripheral</td><td>지수 가중치와 전략 신호 차등 적용</td></tr>
+            <tr><td>need_review</td><td>리뷰 필요 여부</td><td>애널리스트 검증 대상 표시</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h3>7. Core · Related · Peripheral 분류</h3>
+        <div class="grid three">
+          <div class="card blue">
+            <h4><span class="dot"></span>Core</h4>
+            <p>사업 연관성, 의미 유사도, 시장 반응이 모두 높은 핵심 종목이다. 테마 지수와 Long Signal 산출에서 가장 높은 해석 가치를 가진다.</p>
+          </div>
+          <div class="card teal">
+            <h4><span class="dot teal"></span>Related</h4>
+            <p>테마와 관련성은 높지만 직접 노출 또는 가격 민감도가 Core보다 낮은 종목이다. 확산 구간에서 확인 가치가 높다.</p>
+          </div>
+          <div class="card orange">
+            <h4><span class="dot orange"></span>Peripheral</h4>
+            <p>간접 노출 또는 이벤트성 편입 가능성이 있는 종목이다. 과도한 편입은 테마 순도를 낮출 수 있어 별도 관리가 필요하다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="part" id="metrics">
+        <div class="part-title">
+          <h2>Part III. 테마 지수와 로테이션 지표</h2>
+          <p>Theme Index & Rotation Metrics</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>8. 테마 지수 산출 방식</h3>
+        <div class="two-col">
+          <div>
+            <p>
+              테마 지수는 테마 단위 성과와 강도를 비교하기 위한 분석 지수다.
+              기본 방식은 동일가중 수익률이며, 보조적으로 시가총액가중 또는 거래대금가중 방식을 사용할 수 있다.
+            </p>
+            <table>
+              <thead><tr><th>산출 항목</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td>1W Return</td><td>최근 1주 테마 수익률</td></tr>
+                <tr><td>1M Return</td><td>최근 1개월 테마 수익률</td></tr>
+                <tr><td>Benchmark Alpha</td><td>벤치마크 대비 초과수익률</td></tr>
+                <tr><td>Top5 Contribution</td><td>상위 종목 기여도</td></tr>
+                <tr><td>Constituent Count</td><td>테마 편입 종목 수</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-box">
+            <div>
+              <strong>[테마 지수 산출 구조도 삽입]</strong>
+              Theme Master → Constituents → Weighting → Theme Return → Benchmark Alpha
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>9. 로테이션 지표 체계</h3>
+        <p>
+          로테이션 신호는 하나의 지표로 판단하지 않는다. 가격 모멘텀, 거래대금 모멘텀, Breadth, 수급,
+          Catalyst, Risk를 결합해 테마의 강도와 지속 가능성, 과열 위험을 동시에 평가한다.
+        </p>
+        <div class="grid three">
+          <div class="card"><h4><span class="dot"></span>Price Score</h4><p>1W, 1M 수익률과 벤치마크 대비 초과수익률</p></div>
+          <div class="card"><h4><span class="dot"></span>Volume Score</h4><p>거래대금 증가율, z-score, 거래대금 급증 여부</p></div>
+          <div class="card"><h4><span class="dot teal"></span>Breadth Score</h4><p>상승 종목 수, 상승 종목 비율, 확산도</p></div>
+          <div class="card"><h4><span class="dot teal"></span>Flow Score</h4><p>외국인, 기관, 개인 수급의 방향성과 강도</p></div>
+          <div class="card"><h4><span class="dot orange"></span>Catalyst Score</h4><p>실적, 정책, 기술, 수주, 매크로 이벤트의 지속성</p></div>
+          <div class="card"><h4><span class="dot red"></span>Risk Score</h4><p>공매도, 단기 급등, 거래대금 과열, 수급 이탈 위험</p></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>10. Price + Volume Bubble Map</h3>
+        <div class="two-col">
+          <div class="chart-box">
+            <div>
+              <strong>[Price + Volume Bubble Map 삽입]</strong>
+              X축: 거래대금 모멘텀 · Y축: 가격 모멘텀 · Bubble Size: 관련 종목 수 또는 Catalyst 강도 · Color: Life Cycle
+            </div>
+          </div>
+          <div>
+            <h4>해석 기준</h4>
+            <ul>
+              <li>우상단: 가격과 거래대금이 동반된 강한 테마 후보</li>
+              <li>좌상단: 가격은 강하지만 유동성 확인이 필요한 테마</li>
+              <li>우하단: 자금 유입 초기 후보 또는 관심 재점화 테마</li>
+              <li>좌하단: 관심 약화 또는 비주도 테마</li>
+            </ul>
+            <div class="callout">
+              우상단 테마가 항상 매수 대상은 아니다. Crowded Stage 또는 Risk Score 상승이 동반되면 비중 관리 신호로 해석해야 한다.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="part" id="lifecycle">
+        <div class="part-title">
+          <h2>Part IV. Theme Life Cycle Framework</h2>
+          <p>Stage Classification</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>11. 6단계 Life Cycle</h3>
+        <p>
+          같은 상승률을 보이는 테마라도 Emerging과 Crowded는 투자 해석이 다르다.
+          Life Cycle은 테마의 현재 위치를 분류하고 진입, 유지, 축소, 회피 판단을 돕는 프레임워크다.
+        </p>
+        <div class="card">
+          <div class="stage-row">
+            <div class="stage-name">Emerging</div>
+            <div class="stage-bar"><i style="width:18%; background:#8b96a8"></i></div>
+            <div><span class="tag">관찰·소규모 진입</span></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-name">Acceleration</div>
+            <div class="stage-bar"><i style="width:42%; background:#2678ff"></i></div>
+            <div><span class="tag blue">신규 진입 후보</span></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-name">Leadership</div>
+            <div class="stage-bar"><i style="width:70%; background:#10a6a0"></i></div>
+            <div><span class="tag teal">핵심 보유 후보</span></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-name">Crowded</div>
+            <div class="stage-bar"><i style="width:88%; background:#f59e3d"></i></div>
+            <div><span class="tag orange">비중 관리</span></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-name">Cooling</div>
+            <div class="stage-bar"><i style="width:46%; background:#e35d6a"></i></div>
+            <div><span class="tag red">축소·회피</span></div>
+          </div>
+          <div class="stage-row">
+            <div class="stage-name">Reversal</div>
+            <div class="stage-bar"><i style="width:28%; background:#64748b"></i></div>
+            <div><span class="tag">전술적 반등 후보</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>12. Life Cycle Rule Set + Reasoning Matrix</h3>
+        <div class="two-col">
+          <div>
+            <table>
+              <thead><tr><th>Stage</th><th>핵심 조건</th><th>전략 해석</th></tr></thead>
+              <tbody>
+                <tr><td>Emerging</td><td>뉴스 증가, 초기 가격 반응</td><td>Watchlist</td></tr>
+                <tr><td>Acceleration</td><td>가격 + 거래대금 동반 상승</td><td>신규 진입 후보</td></tr>
+                <tr><td>Leadership</td><td>Price, Volume, Breadth, Flow 모두 강함</td><td>핵심 보유</td></tr>
+                <tr><td>Crowded</td><td>성과 강하지만 Risk Score 상승</td><td>차익실현·비중 관리</td></tr>
+                <tr><td>Cooling</td><td>가격, 거래대금, Breadth 둔화</td><td>축소 또는 회피</td></tr>
+                <tr><td>Reversal</td><td>가격 약세 후 Catalyst 재유입</td><td>전술적 접근</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-box">
+            <div>
+              <strong>[Life Cycle Reasoning Matrix 삽입]</strong>
+              Theme · Current Stage · Prior Stage · Key Score Change · Reasoning · Review Flag
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>13. Life Cycle 전환의 전략적 의미</h3>
+        <div class="grid three">
+          <div class="card blue"><h4>Emerging → Acceleration</h4><p>신규 테마가 가격과 거래대금으로 확인되는 구간이다. 초기 진입 후보를 발굴한다.</p></div>
+          <div class="card teal"><h4>Acceleration → Leadership</h4><p>주도 테마가 확정되는 구간이다. Core 종목 중심 보유 전략이 유효하다.</p></div>
+          <div class="card orange"><h4>Leadership → Crowded</h4><p>성과가 강하지만 쏠림 위험이 높아지는 구간이다. 일부 차익실현과 비중 관리가 필요하다.</p></div>
+          <div class="card red"><h4>Crowded → Cooling</h4><p>거래대금과 가격 모멘텀이 약화되는 구간이다. 축소 또는 Underweight를 검토한다.</p></div>
+          <div class="card"><h4>Cooling → Reversal</h4><p>이벤트 기반 반등 가능성을 관찰한다. 단, 구조적 회복과 단기 반등을 구분해야 한다.</p></div>
+          <div class="card"><h4>Stage Stability</h4><p>단기 노이즈를 줄이기 위해 전주 대비 변화와 점수 지속성을 함께 확인한다.</p></div>
+        </div>
+      </section>
+
+      <section class="part" id="strategy">
+        <div class="part-title">
+          <h2>Part V. 전략 활용법</h2>
+          <p>Active & Passive Application</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>14. 액티브 전략 활용법</h3>
+        <p>
+          액티브 전략에서 테마 로테이션은 테마 선택과 종목 선택을 동시에 지원한다.
+          핵심 질문은 “강한 테마가 무엇인가”를 넘어 “강도가 확산되고 있는가, 수급과 Catalyst가 동반되는가,
+          과열 위험은 없는가, Core 종목 중 어떤 종목이 가장 적합한가”로 확장된다.
+        </p>
+        <div class="pipeline">
+          <div class="pipe-step"><b>Theme Selection</b><span>강한 테마와 Stage 변화 확인</span></div>
+          <div class="pipe-step"><b>Signal Check</b><span>Price, Volume, Breadth, Flow</span></div>
+          <div class="pipe-step"><b>Catalyst Review</b><span>이벤트 지속성 판단</span></div>
+          <div class="pipe-step"><b>Risk Filter</b><span>Crowded, 과열, 수급 이탈</span></div>
+          <div class="pipe-step"><b>Stock Selection</b><span>Core, 다중 테마 노출</span></div>
+          <div class="pipe-step"><b>Weighting</b><span>테마·종목 비중 결정</span></div>
+          <div class="pipe-step"><b>Review</b><span>주간 리밸런싱과 해석</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>15. Long / Short Signal 구조</h3>
+        <div class="two-col">
+          <div class="card blue">
+            <h4><span class="dot"></span>Long Signal</h4>
+            <ul>
+              <li>다중 테마 노출 종목</li>
+              <li>가격 모멘텀 개선</li>
+              <li>거래대금 증가</li>
+              <li>수급 우위</li>
+              <li>Catalyst 동반</li>
+              <li>Acceleration 또는 Leadership Stage</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <h4><span class="dot red"></span>Short / Underweight Signal</h4>
+            <ul>
+              <li>공매도 잔고 급증</li>
+              <li>Crowded 이후 Risk Score 상승</li>
+              <li>Cooling Stage 전환</li>
+              <li>거래대금 과열 후 둔화</li>
+              <li>수급 이탈</li>
+              <li>뉴스 둔화와 가격 상승 괴리</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>16. 액티브 vs 패시브 적용 방식</h3>
+        <table>
+          <thead>
+            <tr><th>구분</th><th>액티브 적용</th><th>패시브 적용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>목적</td><td>초과수익 추구</td><td>벤치마크 대비 제한적 개선</td></tr>
+            <tr><td>핵심 의사결정</td><td>테마 선택 + 종목 선택</td><td>테마 익스포저 조절</td></tr>
+            <tr><td>리밸런싱</td><td>빠름</td><td>상대적으로 느림</td></tr>
+            <tr><td>활용 신호</td><td>Life Cycle, Catalyst, Long/Short Signal</td><td>Theme Score, Tilt Weight</td></tr>
+            <tr><td>제약조건</td><td>상대적으로 낮음</td><td>Tracking Error, Turnover, 종목 비중 제약</td></tr>
+            <tr><td>리스크 관리</td><td>비중 조절, 제외, 종목 교체</td><td>벤치마크 이탈 관리</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          패시브 적용 공식 예시: <b>Final Weight = Benchmark Weight + f(Theme Score, Life Cycle, Risk Constraint)</b>
+        </div>
+      </section>
+
+      <section class="part" id="backtest">
+        <div class="part-title">
+          <h2>Part VI. 백테스트 설계와 성과 분석</h2>
+          <p>Backtest & Performance Analysis</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>17. Backtest Design</h3>
+        <div class="two-col">
+          <div class="chart-box">
+            <div>
+              <strong>[백테스트 프로세스 설계도 삽입]</strong>
+              Theme Master → Theme Score → Signal Selection → Portfolio Construction → Rebalancing → Performance Attribution
+            </div>
+          </div>
+          <div>
+            <table>
+              <thead><tr><th>항목</th><th>설계 기준</th></tr></thead>
+              <tbody>
+                <tr><td>투자 유니버스</td><td>[유동성 필터를 통과한 국내 상장주식]</td></tr>
+                <tr><td>테마 유니버스</td><td>[AI Theme Mapping Engine으로 분류된 표준 테마군]</td></tr>
+                <tr><td>리밸런싱</td><td>[주간 또는 격주]</td></tr>
+                <tr><td>거래비용</td><td>[합리적 거래비용 가정 삽입]</td></tr>
+                <tr><td>벤치마크</td><td>[벤치마크 삽입]</td></tr>
+                <tr><td>제약조건</td><td>[종목 최대 비중, 테마 최대 비중, 유동성 제약 삽입]</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>18. Strategy Performance Summary</h3>
+        <div class="two-col">
+          <div class="chart-box">
+            <div>
+              <strong>[누적수익률 차트 삽입]</strong>
+              Theme Rotation Strategy vs Benchmark
+            </div>
+          </div>
+          <div>
+            <table>
+              <thead><tr><th>성과지표</th><th class="num">값</th></tr></thead>
+              <tbody>
+                <tr><td>CAGR</td><td class="num">[백테스트 결과 삽입]</td></tr>
+                <tr><td>Volatility</td><td class="num">[백테스트 결과 삽입]</td></tr>
+                <tr><td>Sharpe Ratio</td><td class="num">[백테스트 결과 삽입]</td></tr>
+                <tr><td>Maximum Drawdown</td><td class="num">[백테스트 결과 삽입]</td></tr>
+                <tr><td>Hit Ratio</td><td class="num">[백테스트 결과 삽입]</td></tr>
+                <tr><td>Turnover</td><td class="num">[백테스트 결과 삽입]</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="footnote">
+          주의: 실제 수익률 숫자는 임의로 작성하지 않는다. 본 HTML 초안의 모든 성과 수치는 백테스트 결과 산출 후 삽입한다.
+        </p>
+      </section>
+
+      <section>
+        <h3>19. Signal Combination Test</h3>
+        <div class="two-col">
+          <div class="chart-box">
+            <div>
+              <strong>[Price-only vs Full Model 누적수익률 차트 삽입]</strong>
+              단순 가격 모멘텀 대비 Full Model의 성과 개선 여부 검증
+            </div>
+          </div>
+          <div>
+            <table>
+              <thead><tr><th>Signal Combination</th><th>CAGR</th><th>Sharpe</th><th>MDD</th><th>Turnover</th></tr></thead>
+              <tbody>
+                <tr><td>Price-only</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+                <tr><td>Price + Volume</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+                <tr><td>Price + Volume + Breadth</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+                <tr><td>Price + Volume + Breadth + Flow</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+                <tr><td>Full Model</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>20. Life Cycle Performance</h3>
+        <div class="two-col">
+          <div class="chart-box">
+            <div>
+              <strong>[Life Cycle별 평균 수익률 또는 승률 차트 삽입]</strong>
+              Stage별 성과, 변동성, 손실 위험 비교
+            </div>
+          </div>
+          <div>
+            <table>
+              <thead><tr><th>Life Cycle</th><th>기대 성과 해석</th></tr></thead>
+              <tbody>
+                <tr><td>Emerging</td><td>초기 반응은 불안정하며 관찰 또는 제한적 진입 구간</td></tr>
+                <tr><td>Acceleration</td><td>수익률과 승률 개선 가능성이 높은 신규 진입 구간</td></tr>
+                <tr><td>Leadership</td><td>가장 안정적인 초과수익 후보 구간</td></tr>
+                <tr><td>Crowded</td><td>단기 성과는 강하지만 Drawdown 리스크 증가</td></tr>
+                <tr><td>Cooling</td><td>Underweight 또는 회피가 유리할 가능성</td></tr>
+                <tr><td>Reversal</td><td>Catalyst 조건 충족 시 전술적 기회</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h3>21. Robustness & Sensitivity Test</h3>
+        <p>
+          백테스트 결과는 단일 조건의 성과보다 여러 가정에서의 안정성이 중요하다.
+          리밸런싱 주기, 거래비용, 유동성 필터, 종목 비중 제약, 테마 비중 제약을 변화시키며
+          전략이 특정 가정에 과도하게 의존하지 않는지 확인해야 한다.
+        </p>
+        <div class="chart-box">
+          <div>
+            <strong>[민감도 Heatmap 삽입]</strong>
+            Rebalancing Frequency × Transaction Cost × Liquidity Filter × Max Weight Constraint
+          </div>
+        </div>
+      </section>
+
+      <section class="part" id="weekly">
+        <div class="part-title">
+          <h2>Part VII. Weekly Theme Rotation Report 사용법</h2>
+          <p>Report Interpretation Guide</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>22. Weekly Report의 역할</h3>
+        <p>
+          Weekly Theme Rotation Report는 테마 강도, 확산도, 수급, Catalyst, Risk, Life Cycle 변화를 한 번에 확인하는
+          주간 의사결정 도구다. 액티브 운용자에게는 매매 후보군을, 패시브 운용자에게는 테마 Tilt 참고 신호를 제공한다.
+        </p>
+        <div class="grid three">
+          <div class="card blue"><h4>Dashboard</h4><p>Top / Bottom Theme, 시장 관심 이동, 주요 변화 요약</p></div>
+          <div class="card"><h4>League Table</h4><p>테마별 성과, 거래대금, Breadth, 수급, Stage 비교</p></div>
+          <div class="card teal"><h4>Classification Plane</h4><p>가격과 거래대금 모멘텀을 동시에 시각화</p></div>
+          <div class="card orange"><h4>Reasoning Matrix</h4><p>Stage 분류와 전환 근거를 투명하게 제시</p></div>
+          <div class="card"><h4>Catalyst Tracker</h4><p>테마를 움직인 이벤트 유형과 지속성 확인</p></div>
+          <div class="card red"><h4>Long / Short Signal</h4><p>전략 검토가 필요한 후보군과 리스크 신호 제공</p></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>23. Weekly Theme League Table</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th><th>Theme</th><th>1W</th><th>1M</th><th>Breadth</th><th>Volume z-score</th><th>Flow</th><th>Catalyst</th><th>Risk</th><th>Stage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>[테마명 삽입]</td><td class="num">[ ]</td><td class="num">[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td><span class="tag teal">Leadership</span></td></tr>
+            <tr><td>2</td><td>[테마명 삽입]</td><td class="num">[ ]</td><td class="num">[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td><span class="tag blue">Acceleration</span></td></tr>
+            <tr><td>3</td><td>[테마명 삽입]</td><td class="num">[ ]</td><td class="num">[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td><span class="tag orange">Crowded</span></td></tr>
+          </tbody>
+        </table>
+        <p class="footnote">
+          표 안의 실제 테마명과 수치는 Weekly Report 생성 시점의 데이터로 대체한다.
+        </p>
+      </section>
+
+      <section>
+        <h3>24. Dashboard 해석 순서</h3>
+        <div class="pipeline">
+          <div class="pipe-step"><b>1. Top Theme</b><span>이번 주 주도 테마 확인</span></div>
+          <div class="pipe-step"><b>2. Stage Change</b><span>전주 대비 Life Cycle 전환 확인</span></div>
+          <div class="pipe-step"><b>3. Bubble Map</b><span>가격과 거래대금 동행 여부 점검</span></div>
+          <div class="pipe-step"><b>4. Breadth</b><span>확산 상승인지 대장주 집중인지 확인</span></div>
+          <div class="pipe-step"><b>5. Flow</b><span>수급이 가격을 지지하는지 검토</span></div>
+          <div class="pipe-step"><b>6. Catalyst</b><span>이벤트 지속성 평가</span></div>
+          <div class="pipe-step"><b>7. Signal</b><span>Long / Short 후보 검토</span></div>
+        </div>
+      </section>
+
+      <section class="part" id="operation">
+        <div class="part-title">
+          <h2>Part VIII. 운영 자동화, 전략 한계와 확장</h2>
+          <p>Operating Model, Risk & Roadmap</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>25. 운영 자동화 파이프라인</h3>
+        <p>
+          전략의 지속 가능성은 매주 동일한 기준으로 업데이트되는 운영 파이프라인에 달려 있다.
+          핵심은 테마 정의, 지표 계산, Life Cycle 분류, 전략 신호, 리포트 출력을 하나의 반복 가능한 흐름으로 묶는 것이다.
+        </p>
+        <div class="pipeline">
+          <div class="pipe-step"><b>Raw Data</b><span>텍스트·시장 신호 입력</span></div>
+          <div class="pipe-step"><b>Theme Mapping Engine</b><span>테마 후보와 종목 매핑</span></div>
+          <div class="pipe-step"><b>Theme Master</b><span>표준 테마 기준표</span></div>
+          <div class="pipe-step"><b>Theme Metrics</b><span>성과·거래대금·수급 계산</span></div>
+          <div class="pipe-step"><b>Life Cycle</b><span>Stage 분류와 Reasoning</span></div>
+          <div class="pipe-step"><b>Strategy Signal</b><span>Long·Short·Tilt Signal</span></div>
+          <div class="pipe-step"><b>Report Export</b><span>HTML·PDF·PPT 리포트 출력</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>26. 전략 한계와 리스크</h3>
+        <div class="grid four">
+          <div class="card red"><h4><span class="dot red"></span>Theme Definition Risk</h4><p>테마는 고정 분류가 아니므로 정의와 편입 기준이 성과에 영향을 줄 수 있다.</p></div>
+          <div class="card orange"><h4><span class="dot orange"></span>Text Noise</h4><p>뉴스 빈도와 실제 주가 반응이 항상 일치하지 않을 수 있다.</p></div>
+          <div class="card red"><h4><span class="dot red"></span>Liquidity Risk</h4><p>소형주 중심 테마는 체결 가능성과 거래비용을 별도로 검토해야 한다.</p></div>
+          <div class="card orange"><h4><span class="dot orange"></span>Overfitting Risk</h4><p>과거 특정 구간에 맞춰진 점수 체계는 향후 시장에서 약화될 수 있다.</p></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>27. 향후 확장 방향</h3>
+        <div class="grid three">
+          <div class="card"><h4>신규 테마 자동 탐지</h4><p>기존 Theme Master에 없는 신규 내러티브를 조기 탐지한다.</p></div>
+          <div class="card"><h4>Cross-Theme Network</h4><p>테마 간 연결성과 중복 노출을 네트워크로 분석한다.</p></div>
+          <div class="card"><h4>글로벌 테마 매핑</h4><p>글로벌 테마 ETF와 국내 종목 간 노출 관계를 확장한다.</p></div>
+          <div class="card"><h4>LLM 기반 설명 자동화</h4><p>테마별 핵심 근거와 리서치 코멘트를 자동 초안화한다.</p></div>
+          <div class="card"><h4>Catalyst Event Strategy</h4><p>이벤트 유형별 테마 반응을 별도 전략으로 확장한다.</p></div>
+          <div class="card"><h4>Portfolio Rebalancing</h4><p>테마 로테이션 신호를 포트폴리오 자동 리밸런싱으로 연결한다.</p></div>
+        </div>
+      </section>
+
+      <section id="appendix">
+        <h2>Appendix. 필수 삽입 차트와 데이터 체크리스트</h2>
+        <div class="two-col">
+          <div>
+            <h3>필수 차트 목록</h3>
+            <ul>
+              <li>테마 로테이션 개념도</li>
+              <li>AI Theme Mapping Engine 설계도</li>
+              <li>Embedding / Graph Clustering 구조도</li>
+              <li>Theme Master 구조도</li>
+              <li>Price + Volume Bubble Map</li>
+              <li>Life Cycle Distribution</li>
+              <li>Life Cycle Reasoning Matrix</li>
+              <li>누적수익률 차트</li>
+              <li>성과지표 테이블</li>
+              <li>신호 조합별 성과 비교표</li>
+              <li>Drawdown Chart</li>
+              <li>민감도 Heatmap</li>
+            </ul>
+          </div>
+          <div>
+            <h3>추가 필요 데이터</h3>
+            <ul>
+              <li>Theme Master 최신 버전</li>
+              <li>테마별 구성 종목과 Exposure Level</li>
+              <li>종목별 가격, 거래대금, 수익률</li>
+              <li>테마별 Breadth와 Top5 기여도</li>
+              <li>투자자별 수급 데이터</li>
+              <li>Catalyst 분류와 이벤트 카운트</li>
+              <li>Risk Score 산출 항목</li>
+              <li>백테스트 결과와 성과지표</li>
+              <li>리밸런싱 조건과 거래비용 가정</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">
+          <b>표현 원칙:</b> 본문에는 구체적인 원천 데이터 소스명을 쓰지 않고,
+          “다중 텍스트·시장 신호”, “시장 검증 점수”, “수급 데이터”, “Catalyst 분류”처럼 방법론 중심의 표현을 사용한다.
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
