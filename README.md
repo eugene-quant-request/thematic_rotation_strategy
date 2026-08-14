@@ -6,7 +6,9 @@
 ```
 theme_rotation_report/
 ├─ Theme_Rotation_Deck_2026-08-14.html      # ★ 발표용 덱 32장 (완성본, 인쇄 시 1장=1페이지)
-├─ 발표스크립트_60분.md                     # ★ 위 덱의 축어 스크립트 (본편 55분 + Q&A)
+├─ 테마로테이션_발표스크립트_60분.pdf       # ★ 발표 당일 손에 드는 스크립트 (A4 37p)
+├─ 발표스크립트_60분.md                     # 위 PDF 의 원본 (수정은 여기서)
+├─ tools/md2script.py                       # 위 md → 인쇄용 HTML 변환기
 ├─ PPT_기획_목차_및_프롬프트.md             # 위 덱의 목차 설계 + 생성 프롬프트 5종
 ├─ Thematic_Rotation_InDepth_Report.md      # 전략 In-depth 리서치 (10장) — 이론·프레임워크
 ├─ Thematic_Rotation_TOC_2026-06-28.html    # 위 리서치의 목차 슬라이드
@@ -29,6 +31,16 @@ theme_rotation_report/
 | **인쇄 / PDF** | 1슬라이드 = 1페이지(1280×720px)로 출력. 대상을 "PDF로 저장", 여백 "없음", **배경 그래픽 켜기** |
 
 PPTX 가 필요하면 위 PDF 를 PowerPoint 에서 열거나 변환 도구를 쓴다.
+
+### 발표 스크립트 PDF 재생성
+
+스크립트를 고칠 때는 `발표스크립트_60분.md` 를 수정하고 아래를 실행한다.
+
+```powershell
+python tools\md2script.py 발표스크립트_60분.md $env:TEMP\script.html
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless --disable-gpu `
+  --no-pdf-header-footer --print-to-pdf="테마로테이션_발표스크립트_60분.pdf" "file:///$env:TEMP/script.html"
+```
 슬라이드에 `[데이터 삽입]` 로 비워둔 자리는 백테스트 성과·TE↔λ 매핑·상관 히트맵 등
 **검증 조건을 충족하는 실측치가 나오기 전까지 의도적으로 비워둔 칸**이다.
 

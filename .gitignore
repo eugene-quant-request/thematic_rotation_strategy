@@ -40,6 +40,8 @@ weekly-theme-report/output/
 # ---- 5. 오피스/PDF 바이너리 (원본은 OneDrive) ----
 *.docx
 *.pdf
+#   단, 발표 산출물 PDF 는 배포본이므로 추적한다
+!테마로테이션_발표스크립트_60분.pdf
 *.xlsm
 *.xlsb
 *.xls
